@@ -11,9 +11,13 @@ $tablet: map.get($themes, "default", "globals", "breakpoints", "tablet");
 // -----------------------------------------------------------------------------
 // 1. CSS Variables - Map --ec-* to Cunningham tokens
 // -----------------------------------------------------------------------------
-.ec {
+// The library CSS loads after this file and sets the same variables on
+// `.ec`. The `:root` prefix makes these rules win, in all the calendars.
+:root .ec {
   // Fill parent container to enable proper scrolling and sticky header
   height: 100%;
+  // The library forces a light color scheme.
+  color-scheme: inherit;
 
   // Base colors
   --ec-bg-color: var(--c--contextuals--background--surface--primary);
