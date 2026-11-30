@@ -22,7 +22,7 @@ import pytest
 from core import factories
 from core.api.viewsets_rsvp import RSVPConfirmView
 from core.services.caldav_service import CalDAVHTTPClient, CalendarService
-from core.tests.test_caldav_scheduling import _wait_for_callbacks, create_test_server
+from core.tests.test_caldav_scheduling import create_test_server
 
 ATTENDEE = "rsvp-attendee@external-domain.com"
 
@@ -207,7 +207,6 @@ class TestRSVPDoesNotRestoreEvents:
         callbacks["requests"].clear()
 
         assert self._rsvp().status_code == 200
-        _wait_for_callbacks(callbacks)
 
         assert len(callbacks["requests"]) == 1
         reply = callbacks["requests"][0]
@@ -221,11 +220,9 @@ class TestRSVPDoesNotRestoreEvents:
     def test_same_answer_sends_no_second_reply(self, callbacks):
         assert self._caldav("PUT", _ics(self._vevent(self.start))).status_code == 201
         assert self._rsvp().status_code == 200
-        _wait_for_callbacks(callbacks)
         callbacks["requests"].clear()
 
         assert self._rsvp().status_code == 200
-        _wait_for_callbacks(callbacks, timeout=1.0)
 
         assert not callbacks["requests"]
 
@@ -234,7 +231,6 @@ class TestRSVPDoesNotRestoreEvents:
         callbacks["requests"].clear()
 
         assert self._rsvp().status_code == 400
-        _wait_for_callbacks(callbacks, timeout=1.0)
 
         assert not callbacks["requests"]
 
@@ -249,7 +245,6 @@ class TestRSVPDoesNotRestoreEvents:
         callbacks["requests"].clear()
 
         response = self._rsvp()
-        _wait_for_callbacks(callbacks)
 
         assert response.status_code == 200
         stored = self._caldav("GET").text

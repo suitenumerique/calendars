@@ -488,7 +488,7 @@ class InternalApiPlugin extends ServerPlugin
      * Find an event by UID across all calendars owned by a given email
      * (both principals/users/ and principals/mailboxes/) and update an
      * attendee's PARTSTAT. The given email must organize the event.
-     * When the PARTSTAT changes, the organizer gets a REPLY.
+     * When the PARTSTAT changes, try to send a REPLY to the organizer.
      *
      * Body: {
      *   "organizer_email": "contact@company.com",
@@ -636,11 +636,11 @@ class InternalApiPlugin extends ServerPlugin
     }
 
     /**
-     * Send the REPLY of an RSVP to the organizer.
+     * Try to send the reply of a web RSVP to the organizer.
      *
-     * The RSVP does not go through SabreDAV scheduling. The iMIP plugin
-     * gets the REPLY that scheduling makes for a change by the attendee.
-     * The broker makes no REPLY when the PARTSTAT does not change.
+     * A direct backend write does not go through scheduling. The iTIP
+     * broker makes the messages, and the iMIP plugin forwards them.
+     * A failed reply does not roll back the saved RSVP.
      */
     private function sendRsvpReply(VObject\Component\VCalendar $calendar, string $oldIcal, string $attendeeHref)
     {
@@ -665,10 +665,10 @@ class InternalApiPlugin extends ServerPlugin
     }
 
     /**
-     * Return a copy of the calendar without the overrides.
+     * Return a copy of the calendar without the recurrence overrides.
      *
-     * The RSVP changes only the master. The broker takes the STATUS of
-     * any VEVENT for the full event, so a cancelled override stops the
+     * A web RSVP changes only the master. The broker keeps one status
+     * for the full event. The STATUS of an override can suppress the
      * REPLY of the master.
      */
     private function withoutOverrides(VObject\Component\VCalendar $calendar): VObject\Component\VCalendar

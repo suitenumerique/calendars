@@ -124,9 +124,10 @@ The internal API writes the event directly to the CalDAV backend.
 SabreDAV scheduling does not run for this write. The internal API
 makes the REPLY with the iTIP broker, as scheduling does for a change
 by the attendee. The callback flow and the reply email are the same
-as for an iTIP client response. The same answer twice sends one
-email. The REPLY covers the master only. A cancelled occurrence does
-not stop it. A cancelled event gets no change and no REPLY.
+as for an iTIP client response. An unchanged answer normally sends
+no additional reply. The REPLY covers the master only. A cancelled
+occurrence does not stop it. A cancelled event gets no change and no
+REPLY.
 
 ### iTIP client response
 
