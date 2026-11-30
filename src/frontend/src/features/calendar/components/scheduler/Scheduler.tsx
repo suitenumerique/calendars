@@ -87,18 +87,19 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
   const currentDateRef = useRef<Date>(currentDate);
   currentDateRef.current = currentDate;
 
+  const defaultCalendar = getDefaultCalendar(orderedCalendars, visibleCalendarUrls);
+
   // Initialize calendar URL from context
   useEffect(() => {
-    const defaultCalendar = getDefaultCalendar(orderedCalendars, visibleCalendarUrls);
     if (defaultCalendar && !calendarUrl) {
       setCalendarUrl(defaultCalendarUrl || defaultCalendar.url);
     }
-  }, [orderedCalendars, visibleCalendarUrls, defaultCalendarUrl, calendarUrl]);
+  }, [defaultCalendar, defaultCalendarUrl, calendarUrl]);
 
-  // `calendarUrl` keeps its first value, because a change creates the
-  // calendar again. A new event follows the visible calendars instead.
-  const newEventCalendarUrl =
-    defaultCalendarUrl || getDefaultCalendar(orderedCalendars, visibleCalendarUrls)?.url || "";
+  // `calendarUrl` keeps its first non-empty value. A change creates the
+  // scheduler again. A new event uses `defaultCalendarUrl` when it is set.
+  // Otherwise, it uses the current default of the visible calendars.
+  const newEventCalendarUrl = defaultCalendarUrl || defaultCalendar?.url || "";
 
   // Check scheduling capabilities on mount
   useSchedulingCapabilitiesCheck(isConnected, caldavService);
