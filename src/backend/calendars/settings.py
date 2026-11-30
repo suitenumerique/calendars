@@ -152,7 +152,7 @@ class Base(Configuration):
     CALENDAR_INVITATION_FROM_EMAIL = values.Value(
         None, environ_name="CALENDAR_INVITATION_FROM_EMAIL", environ_prefix=None
     )
-    # Product name in the emails. Empty: the name in the language of the email.
+    # Product name in the emails. If it is not set, the emails use the translated app_title.
     APP_NAME = values.Value(None, environ_name="APP_NAME", environ_prefix=None)
     APP_URL = values.Value("", environ_name="APP_URL", environ_prefix=None)
     # URL of the logo in the emails. Empty: the Calendriers logo from the static files.
