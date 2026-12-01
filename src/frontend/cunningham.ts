@@ -61,25 +61,9 @@ const themesImages = {
   },
 };
 
-const themesGaufre = {
-  anct: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl:
-      "https://operateurs.suite.anct.gouv.fr/api/v1.0/lagaufre/services/?operator=9f5624fc-ef99-4d10-ae3f-403a81eb16ef&siret=21870030000013",
-  },
-  dark: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl: "https://lasuite.numerique.gouv.fr/api/services",
-  },
-  default: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl: "https://lasuite.numerique.gouv.fr/api/services",
-  },
-};
-
 type Brand = keyof typeof themesImages;
 
-/** Give the brand of the images and of La Gaufre for a theme. */
+/** Give the brand of the images for a theme. */
 const brandOf = (theme: string): Brand => {
   if (theme.startsWith("anct")) return "anct";
   return theme.endsWith("dark") ? "dark" : "default";
@@ -93,10 +77,6 @@ const datagridComponents = {
 
 const getBrandComponents = (theme: Brand) => {
   return {
-    gaufre: {
-      widgetPath: `'${themesGaufre[theme].widgetPath}'`,
-      apiUrl: `'${themesGaufre[theme].apiUrl}'`,
-    },
     favicon: {
       src: `'${themesImages[theme].favicon}'`,
     },

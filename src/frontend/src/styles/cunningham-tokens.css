@@ -1037,8 +1037,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetpath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiurl: "https://lasuite.numerique.gouv.fr/api/services";
   --c--components--favicon--src: "/favicon.png";
   --c--components--logo--src: url("/cal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/logo-icon_beta.svg");
@@ -2082,8 +2080,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://lasuite.numerique.gouv.fr/api/services";
   --c--components--favicon--src: "/favicon.png";
   --c--components--logo--src: url("/cal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/logo-icon_beta.svg");
@@ -3102,8 +3098,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://lasuite.numerique.gouv.fr/api/services";
   --c--components--favicon--src: "/favicon.png";
   --c--components--logo--src: url("/cal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/logo-icon_beta.svg");
@@ -4122,8 +4116,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://lasuite.numerique.gouv.fr/api/services";
   --c--components--favicon--src: "/favicon.png";
   --c--components--logo--src: url("/cal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/logo-icon_beta.svg");
@@ -5145,8 +5137,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://operateurs.suite.anct.gouv.fr/api/v1.0/lagaufre/services/?operator=9f5624fc-ef99-4d10-ae3f-403a81eb16ef&siret=21870030000013";
   --c--components--favicon--src: "/anct_favicon.png";
   --c--components--logo--src: url("/acal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/anct_logo-icon.svg");
@@ -6168,8 +6158,6 @@
     --c--contextuals--background--semantic--info--secondary
   );
   --c--components--badge--info--color: var(--c--contextuals--content--semantic--info--secondary);
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://operateurs.suite.anct.gouv.fr/api/v1.0/lagaufre/services/?operator=9f5624fc-ef99-4d10-ae3f-403a81eb16ef&siret=21870030000013";
   --c--components--favicon--src: "/anct_favicon.png";
   --c--components--logo--src: url("/acal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/anct_logo-icon.svg");
@@ -6466,8 +6454,6 @@
   --c--components--datagrid--body--background-color-hover: var(
     --c--contextuals--background--semantic--contextual--primary
   );
-  --c--components--gaufre--widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js";
-  --c--components--gaufre--apiUrl: "https://operateurs.suite.anct.gouv.fr/api/v1.0/lagaufre/services/?operator=9f5624fc-ef99-4d10-ae3f-403a81eb16ef&siret=21870030000013";
   --c--components--favicon--src: "/anct_favicon.png";
   --c--components--logo--src: url("/acal_full_logotype_vector.svg");
   --c--components--logo-icon--src: url("/anct_logo-icon.svg");
