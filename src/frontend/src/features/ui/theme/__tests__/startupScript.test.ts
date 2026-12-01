@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { COLOR_SCHEME_KEY, loadColorScheme, resolveVariant } from "../colorScheme";
-import { THEME_COLORS } from "../useThemeColorMeta";
+import { tokens } from "@/styles/cunningham-tokens";
 
 const DARK_CLASS = "cunningham-theme--dark";
 
@@ -51,16 +51,16 @@ describe("startup script", () => {
     }
   }
 
-  it("gives the browser the theme color of the dark variant", () => {
+  it("gives the browser the background of the dark theme it applies", () => {
     const meta = document.createElement("meta");
     meta.name = "theme-color";
-    meta.content = THEME_COLORS.light;
+    meta.content = "#FFFFFF";
     document.head.append(meta);
     localStorage.setItem(COLOR_SCHEME_KEY, "dark");
 
     runStartupScript();
 
-    expect(meta.content).toBe(THEME_COLORS.dark);
+    expect(meta.content).toBe(tokens.themes.dark.contextuals.background.surface.primary);
     meta.remove();
   });
 

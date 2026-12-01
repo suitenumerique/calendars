@@ -76,7 +76,7 @@ const RootShell = () => {
   const theme = useThemeName();
   const themeTokens = useCunninghamTheme();
   const dynamicFavicon = useDynamicFavicon();
-  useThemeColorMeta();
+  useThemeColorMeta(theme);
   const faviconHref = dynamicFavicon || removeQuotes(themeTokens.components.favicon.src);
 
   useEffect(() => {
