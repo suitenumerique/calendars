@@ -21,6 +21,7 @@ import { FeedbackFooterMobile } from "@/features/feedback/Feedback";
 import { useDynamicFavicon } from "@/features/ui/hooks/useDynamicFavicon";
 import { addToast, ToasterItem } from "@/features/ui/components/toaster/Toaster";
 import { useThemeName } from "@/features/ui/theme/useThemeName";
+import { useThemeColorMeta } from "@/features/ui/theme/useThemeColorMeta";
 
 const onError = (error: Error, query: unknown) => {
   if ((query as Query).meta?.noGlobalError) {
@@ -75,6 +76,7 @@ const RootShell = () => {
   const theme = useThemeName();
   const themeTokens = useCunninghamTheme();
   const dynamicFavicon = useDynamicFavicon();
+  useThemeColorMeta();
   const faviconHref = dynamicFavicon || removeQuotes(themeTokens.components.favicon.src);
 
   useEffect(() => {

@@ -35,6 +35,8 @@ export const ColorSchemePicker = () => {
         onClick={() => setIsOpen(!isOpen)}
         icon={<Icon name={ICONS[colorScheme]} type={IconType.OUTLINED} />}
         aria-label={`${t("settings.colorScheme.label")}: ${t(`settings.colorScheme.${colorScheme}`)}`}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
         size="small"
         color="neutral"
         variant="tertiary"

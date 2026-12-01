@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { COLOR_SCHEME_KEY, loadColorScheme, resolveVariant } from "../colorScheme";
+import { THEME_COLORS } from "../useThemeColorMeta";
 
 const DARK_CLASS = "cunningham-theme--dark";
 
@@ -49,6 +50,19 @@ describe("startup script", () => {
       });
     }
   }
+
+  it("gives the browser the theme color of the dark variant", () => {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.content = THEME_COLORS.light;
+    document.head.append(meta);
+    localStorage.setItem(COLOR_SCHEME_KEY, "dark");
+
+    runStartupScript();
+
+    expect(meta.content).toBe(THEME_COLORS.dark);
+    meta.remove();
+  });
 
   it("follows the system when the storage is blocked", () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {

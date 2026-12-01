@@ -20,6 +20,8 @@
           matchMedia("(prefers-color-scheme: dark)").matches)
       ) {
         document.documentElement.classList.add("cunningham-theme--dark");
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute("content", "#2F303D");
       }
     </script>
   </head>
