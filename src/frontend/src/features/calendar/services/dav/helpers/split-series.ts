@@ -19,6 +19,21 @@ const wallClock = (value: IcsDateObject, timezone: string | undefined): Date => 
   return toWallClock(value.date, timezone);
 };
 
+const DETAILS = ["summary", "location", "description"] as const;
+
+/**
+ * Give the edited details of `newMaster` for each detail that `override`
+ * inherits from `oldMaster`. The override keeps its own details.
+ */
+const inheritedDetails = (
+  override: IcsEvent,
+  oldMaster: IcsEvent,
+  newMaster: IcsEvent,
+): Partial<Pick<IcsEvent, (typeof DETAILS)[number]>> =>
+  Object.fromEntries(
+    DETAILS.filter((key) => override[key] === oldMaster[key]).map((key) => [key, newMaster[key]]),
+  );
+
 /** Give a date at the wall-clock time, in the format of the start of the master. */
 const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
   date: wall,
@@ -37,8 +52,9 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  * one date. The overrides and EXDATEs after the cutoff move to the new
  * series. Their RECURRENCE-ID moves with the new start. An override that
  * does not move its date moves with the new start too. The overrides get
- * the attendee change of the edit. An answer for the edited occurrence
- * stays on the first date of the new series.
+ * the attendee change of the edit. They get the edited title, location
+ * and description where they inherit the old ones. An answer for the
+ * edited occurrence stays on the first date of the new series.
  */
 export const splitSeries = (
   source: IcsEvent[],
@@ -79,6 +95,7 @@ export const splitSeries = (
     const event = withSeriesAttendeeChange(override, oldMaster, master);
     const moved = {
       ...event,
+      ...inheritedDetails(override, oldMaster, newMaster),
       uid: master.uid,
       recurrenceId: { ...recurrenceId, value: shift(recurrenceId.value) },
     };

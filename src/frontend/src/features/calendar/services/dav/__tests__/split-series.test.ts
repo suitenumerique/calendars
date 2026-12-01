@@ -245,6 +245,30 @@ describe("splitSeries", () => {
     }
   });
 
+  it("applies the edited details to a later override that only answers", () => {
+    const events = source().map((e) =>
+      e.summary === "Weekly (answer)" ? { ...e, summary: "Weekly" } : e,
+    );
+    const master = events.find((e) => !e.recurrenceId)!;
+    const next: IcsEvent = {
+      ...edited(events),
+      summary: "Weekly sync",
+      location: "Room B",
+      description: "New agenda",
+    };
+
+    const result = splitSeries(events, master, next, wall(17, 9));
+
+    const answer = result.overrides.find((e) => partstatOf(e, "guest@x.test") === "TENTATIVE")!;
+    expect(answer).toMatchObject({
+      summary: "Weekly sync",
+      location: "Room B",
+      description: "New agenda",
+    });
+    const moved = result.overrides.find((e) => e.summary === "Weekly (moved)")!;
+    expect(moved.location).toBe("Room B");
+  });
+
   it("adds no override when the edited date has no own answer", () => {
     const events = source().filter((e) => e.summary !== "Weekly (moved)");
     const master = events.find((e) => !e.recurrenceId)!;
