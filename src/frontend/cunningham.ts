@@ -77,11 +77,22 @@ const themesGaufre = {
   },
 };
 
-const getComponents = (theme: keyof typeof themesImages) => {
+type Brand = keyof typeof themesImages;
+
+/** Give the brand of the images and of La Gaufre for a theme. */
+const brandOf = (theme: string): Brand => {
+  if (theme.startsWith("anct")) return "anct";
+  return theme.endsWith("dark") ? "dark" : "default";
+};
+
+const datagridComponents = {
+  datagrid: {
+    "body--background-color-hover": "ref(contextuals.background.semantic.contextual.primary)",
+  },
+};
+
+const getBrandComponents = (theme: Brand) => {
   return {
-    datagrid: {
-      "body--background-color-hover": "ref(contextuals.background.semantic.contextual.primary)",
-    },
     gaufre: {
       widgetPath: `'${themesGaufre[theme].widgetPath}'`,
       apiUrl: `'${themesGaufre[theme].apiUrl}'`,
@@ -100,6 +111,12 @@ const getComponents = (theme: keyof typeof themesImages) => {
 
 const defaultConfig = deepMerge(cunninghamConfig, {
   themes: {
+    ...Object.fromEntries(
+      Object.keys(cunninghamConfig.themes).map((theme) => [
+        theme,
+        { components: getBrandComponents(brandOf(theme)) },
+      ]),
+    ),
     anct: {
       globals: {
         colors: {
@@ -393,16 +410,16 @@ const defaultConfig = deepMerge(cunninghamConfig, {
           "pink-950": "#1C0E10",
         },
       },
-      components: getComponents("anct"),
+      components: { ...datagridComponents, ...getBrandComponents("anct") },
     },
     dark: {
       // ui-components declares themes.default as `unknown` in its d.ts;
       // the runtime shape carries the globals we re-use for dark mode.
       globals: (cunninghamConfig.themes.default as { globals: object }).globals,
-      components: getComponents("dark"),
+      components: { ...datagridComponents, ...getBrandComponents("dark") },
     },
     default: {
-      components: getComponents("default"),
+      components: { ...datagridComponents, ...getBrandComponents("default") },
     },
   },
 });
