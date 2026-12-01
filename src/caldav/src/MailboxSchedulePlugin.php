@@ -2,6 +2,9 @@
 /**
  * Scheduling with one identity per calendar.
  *
+ * This is the only scheduling plugin of the server. It applies to all the
+ * calendars, not only to the mailbox calendars.
+ *
  * SabreDAV takes the scheduling addresses from the principal of the
  * calendar instance. MailboxPlugin adds to them all the mailboxes that the
  * user can write to. When the organizer is one of these mailboxes, SabreDAV
