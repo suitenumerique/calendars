@@ -640,7 +640,10 @@ class InternalApiPlugin extends ServerPlugin
      *
      * A direct backend write does not go through scheduling. The iTIP
      * broker makes the messages, and the iMIP plugin forwards them.
-     * A failed reply does not roll back the saved RSVP.
+     * The broker makes no REPLY for an unchanged PARTSTAT, unless the
+     * ORGANIZER has SCHEDULE-FORCE-SEND=REPLY.
+     * Delivery is best effort. A failed reply does not roll back the
+     * saved RSVP.
      */
     private function sendRsvpReply(VObject\Component\VCalendar $calendar, string $oldIcal, string $attendeeHref)
     {
@@ -668,8 +671,9 @@ class InternalApiPlugin extends ServerPlugin
      * Return a copy of the calendar without the recurrence overrides.
      *
      * A web RSVP changes only the master. The broker keeps one status
-     * for the full event. The STATUS of an override can suppress the
-     * REPLY of the master.
+     * for the full event and sets it from each component in turn, so
+     * the order of the components matters. A cancelled override can
+     * suppress the REPLY of the master.
      */
     private function withoutOverrides(VObject\Component\VCalendar $calendar): VObject\Component\VCalendar
     {
