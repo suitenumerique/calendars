@@ -1,6 +1,39 @@
-import type { IcsEvent, IcsRecurrenceRule } from "ts-ics";
+import { extendByRecurrenceRule, type IcsEvent, type IcsRecurrenceRule } from "ts-ics";
 
 import { toSeriesWallClock } from "../../../services/dav/helpers/rsvp";
+
+const fakeUtcToLocal = (d: Date): Date =>
+  new Date(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate(),
+    d.getUTCHours(),
+    d.getUTCMinutes(),
+    d.getUTCSeconds(),
+  );
+
+const localToFakeUtc = (d: Date): Date =>
+  new Date(
+    Date.UTC(
+      d.getFullYear(),
+      d.getMonth(),
+      d.getDate(),
+      d.getHours(),
+      d.getMinutes(),
+      d.getSeconds(),
+    ),
+  );
+
+/**
+ * Give the occurrence slots of the rule up to `end`, in fake UTC. ts-ics
+ * expands in the local time of the browser, so the dates go through
+ * local time with the same fields.
+ */
+const expandUntil = (rule: IcsRecurrenceRule, start: Date, end: Date): Date[] =>
+  extendByRecurrenceRule(rule, {
+    start: fakeUtcToLocal(start),
+    end: fakeUtcToLocal(end),
+  }).map(localToFakeUtc);
 
 /**
  * Get the recurrence rule of the series that starts at `cutoff` when a
@@ -9,8 +42,8 @@ import { toSeriesWallClock } from "../../../services/dav/helpers/rsvp";
  * of the source series, without the EXDATEs, as the server expands them.
  *
  * A rule with a COUNT gets the number of occurrences from the cutoff.
- * COUNT also counts the occurrences that an EXDATE removes. Other rules
- * do not change.
+ * COUNT also counts the occurrences that an EXDATE removes, but not an
+ * EXDATE that is not an occurrence of the rule. Other rules do not change.
  */
 export const getNewSeriesRule = (
   sourceEvent: IcsEvent,
@@ -20,10 +53,16 @@ export const getNewSeriesRule = (
   const rule = sourceEvent.recurrenceRule;
   if (!rule?.count) return rule;
 
-  const excluded = (sourceEvent.exceptionDates ?? []).map((d) => d.date);
+  const toWallClock = (d: Date) => toSeriesWallClock(sourceEvent, d);
+  const slots = new Set(
+    expandUntil(rule, toWallClock(sourceEvent.start.date), cutoff).map((d) => d.getTime()),
+  );
+  const excluded = (sourceEvent.exceptionDates ?? [])
+    .map((d) => toWallClock(d.date))
+    .filter((d) => slots.has(d.getTime()));
   const before = new Set(
-    [...occurrences, ...excluded]
-      .map((d) => toSeriesWallClock(sourceEvent, d).getTime())
+    [...occurrences.map(toWallClock), ...excluded]
+      .map((d) => d.getTime())
       .filter((t) => t < cutoff.getTime()),
   ).size;
 

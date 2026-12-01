@@ -59,6 +59,12 @@ describe("getNewSeriesRule", () => {
     expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
   });
 
+  it("ignores an EXDATE that is not an occurrence", () => {
+    const event = makeEvent(weekly(8), { exceptionDates: [paris("2026-09-11T10:00:00")] });
+    const occurrences = septemberAt10(3, 10, 17, 24);
+    expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
+  });
+
   it("counts each occurrence once", () => {
     const tenth = paris("2026-09-10T10:00:00");
     const event = makeEvent(weekly(8), { exceptionDates: [tenth, tenth] });
