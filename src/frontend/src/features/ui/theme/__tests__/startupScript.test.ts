@@ -22,8 +22,9 @@ const stubPrefersDark = (matches: boolean) => {
 };
 
 /**
- * The startup script of index.html runs before React. It must give the
- * same variant as the React code, so the first paint does not flash.
+ * The startup script of index.html runs before React. It must select the
+ * same variant as React, so a dark-mode user sees no light flash. React
+ * applies the configured theme later.
  */
 describe("startup script", () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import { Button, DropdownMenu, Icon, IconType } from "@gouvfr-lasuite/ui-compone
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "@/features/app/AppContext";
-import type { ColorScheme } from "./colorScheme";
+import { COLOR_SCHEMES, type ColorScheme } from "./colorScheme";
 
 const ICONS: Record<ColorScheme, string> = {
   system: "contrast",
@@ -10,17 +10,16 @@ const ICONS: Record<ColorScheme, string> = {
   dark: "dark_mode",
 };
 
-const SCHEMES: ColorScheme[] = ["system", "light", "dark"];
-
 export const ColorSchemePicker = () => {
   const { t } = useTranslation();
   const { colorScheme, setColorScheme } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
 
-  const options = SCHEMES.map((scheme) => ({
+  const options = COLOR_SCHEMES.map((scheme) => ({
     value: scheme,
     label: t(`settings.colorScheme.${scheme}`),
     icon: <Icon name={ICONS[scheme]} type={IconType.OUTLINED} />,
+    callback: () => setColorScheme(scheme),
   }));
 
   return (
@@ -29,7 +28,6 @@ export const ColorSchemePicker = () => {
       onOpenChange={setIsOpen}
       options={options}
       selectedValues={[colorScheme]}
-      onSelectValue={(value) => setColorScheme(value as ColorScheme)}
     >
       <Button
         onClick={() => setIsOpen(!isOpen)}

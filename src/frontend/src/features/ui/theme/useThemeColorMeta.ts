@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 
 /**
- * Keep the browser theme color (the color of the browser chrome) on the page
- * background. Each theme has its own background, so read the real one.
+ * Set the browser theme color to the page background when the theme changes.
+ * Each theme has its own background, so read the background of the page.
+ *
+ * Call this hook in a component above CunninghamProvider. The effect of the
+ * provider applies the theme class before this effect reads the background.
  */
 export const useThemeColorMeta = (theme: string) => {
   useEffect(() => {
-    // CunninghamProvider is a child, so its effect applies the theme class first.
     const color = getComputedStyle(document.body).backgroundColor;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [theme]);

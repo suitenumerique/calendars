@@ -1,10 +1,10 @@
-export type ColorScheme = "system" | "light" | "dark";
+export const COLOR_SCHEMES = ["system", "light", "dark"] as const;
+
+export type ColorScheme = (typeof COLOR_SCHEMES)[number];
 
 export type ColorVariant = "light" | "dark";
 
 export const COLOR_SCHEME_KEY = "calendars-color-scheme";
-
-const COLOR_SCHEMES: readonly string[] = ["system", "light", "dark"];
 
 /**
  * Read the color scheme the user selected in this browser.
@@ -13,11 +13,10 @@ const COLOR_SCHEMES: readonly string[] = ["system", "light", "dark"];
 export const loadColorScheme = (): ColorScheme => {
   try {
     const stored = localStorage.getItem(COLOR_SCHEME_KEY);
-    if (stored && COLOR_SCHEMES.includes(stored)) return stored as ColorScheme;
+    return COLOR_SCHEMES.find((scheme) => scheme === stored) ?? "system";
   } catch {
-    // Ignore storage errors
+    return "system";
   }
-  return "system";
 };
 
 export const saveColorScheme = (scheme: ColorScheme) => {

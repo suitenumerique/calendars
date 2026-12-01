@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useColorVariant } from "@/features/ui/theme/useColorVariant";
 import type { ColorVariant } from "@/features/ui/theme/colorScheme";
 
-// An <img> SVG ignores the CSS tokens, so the dark header needs its own file.
+// An SVG in an <img> does not get the CSS variables of the page.
+// So the light and dark variants use different files.
 const LOGOTYPES: Record<ColorVariant, string> = {
   light: "/cal_logotype_text_no_number.svg",
   dark: "/cal_logotype_text_no_number_dark.svg",
