@@ -2,7 +2,7 @@
 /**
  * Scheduling with one identity per calendar.
  *
- * This is the only scheduling plugin of the server. It applies to all the
+ * This is the Schedule plugin of the server. It applies to all the
  * calendars, not only to the mailbox calendars.
  *
  * SabreDAV takes the scheduling addresses from the principal of the
@@ -61,11 +61,12 @@ class MailboxSchedulePlugin extends Plugin
     }
 
     /**
-     * Returns a broker that also sees a change to the title, the location,
-     * the description or the visio link as significant.
+     * Returns a broker that also treats a change to SUMMARY, LOCATION,
+     * DESCRIPTION or URL as significant.
      *
-     * SabreDAV sends a message only for a significant change. By default,
-     * only a change to the dates or the status is significant.
+     * A significant change sends an email update to the attendees. The
+     * changes that SabreDAV treats as significant by default stay
+     * significant. The app keeps the visio link in URL.
      */
     protected function createITipBroker(): Broker
     {

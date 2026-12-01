@@ -467,9 +467,8 @@ END:VCALENDAR"""
     def test_scheduling_callback_for_changed_details(  # pylint: disable=too-many-locals
         self, change, sends
     ):
-        """A change to the title, the location, the description or the
-        visio link sends an update to the attendees. A change that the
-        attendees do not see sends no message."""
+        """A change to SUMMARY, LOCATION, DESCRIPTION or URL sends a
+        REQUEST. A change to TRANSP only sends no callback."""
         organizer = factories.UserFactory(email="organizer-details@example.com")
         service = CalendarService()
         caldav_path = service.create_calendar(
@@ -478,7 +477,6 @@ END:VCALENDAR"""
 
         server, _port, callback_data = create_test_server()
         threading.Thread(target=server.serve_forever, daemon=True).start()
-        time.sleep(0.5)
 
         try:
             client = service._get_client(organizer)  # pylint: disable=protected-access
@@ -506,15 +504,16 @@ END:VEVENT
 END:VCALENDAR"""
 
                 event = caldav_calendar.save_event(ical("SUMMARY:Old title"))
-                _wait_for_callbacks(callback_data, expected_count=1)
+                _wait_for_callbacks(callback_data)
                 callback_data["requests"] = []
 
                 if not change.startswith("SUMMARY"):
                     change = f"SUMMARY:Old title\n{change}"
                 event.data = ical(change)
                 event.save()
-                # Wait for callbacks that are not expected.
-                _wait_for_callbacks(callback_data, expected_count=1, timeout=1.0)
+                # Wait for the update. For TRANSP, wait in case a callback
+                # comes that the test does not expect.
+                _wait_for_callbacks(callback_data, timeout=1.0)
 
                 callbacks = [
                     (
