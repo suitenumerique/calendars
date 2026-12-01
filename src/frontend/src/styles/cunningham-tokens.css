@@ -410,6 +410,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--black-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--white-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--white-000
+  );
   --c--contextuals--background--semantic--contextual--primary: var(--c--globals--colors--black-050);
   --c--contextuals--background--semantic--contextual--primary-hover: var(
     --c--globals--colors--black-100
@@ -525,6 +529,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-light);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--white-950);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--white-950);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--white-800);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-700);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-600);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-550);
@@ -587,14 +592,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -741,6 +746,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -777,6 +797,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -784,10 +814,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -923,6 +953,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -936,17 +968,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
@@ -1423,6 +1459,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--white-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--black-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--black-000
+  );
   --c--contextuals--background--semantic--brand--primary: var(--c--globals--colors--brand-550);
   --c--contextuals--background--semantic--brand--primary-hover: var(
     --c--globals--colors--brand-650
@@ -1534,6 +1574,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-dark);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--black-850);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--black-850);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--black-700);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-050);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-100);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-250);
@@ -1596,14 +1637,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -1750,6 +1791,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -1786,6 +1842,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -1793,10 +1859,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -1932,6 +1998,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -1945,17 +2013,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
@@ -2403,6 +2475,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--black-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--white-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--white-000
+  );
   --c--contextuals--background--semantic--contextual--primary: var(--c--globals--colors--black-050);
   --c--contextuals--background--semantic--contextual--primary-hover: var(
     --c--globals--colors--black-100
@@ -2518,6 +2594,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-light);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--white-950);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--white-950);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--white-800);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-700);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-600);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-550);
@@ -2580,14 +2657,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -2734,6 +2811,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -2770,6 +2862,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -2777,10 +2879,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -2916,6 +3018,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -2929,17 +3033,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
@@ -3386,6 +3494,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--white-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--black-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--black-000
+  );
   --c--contextuals--background--semantic--brand--primary: var(--c--globals--colors--brand-550);
   --c--contextuals--background--semantic--brand--primary-hover: var(
     --c--globals--colors--brand-650
@@ -3497,6 +3609,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-dark);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--black-850);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--black-850);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--black-700);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-050);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-100);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-250);
@@ -3559,14 +3672,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -3713,6 +3826,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -3749,6 +3877,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -3756,10 +3894,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -3895,6 +4033,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -3908,17 +4048,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
@@ -4364,6 +4508,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--black-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--white-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--white-000
+  );
   --c--contextuals--background--semantic--contextual--primary: var(--c--globals--colors--black-050);
   --c--contextuals--background--semantic--contextual--primary-hover: var(
     --c--globals--colors--black-100
@@ -4479,6 +4627,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-light);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--white-950);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--white-950);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--white-800);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-700);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-600);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-550);
@@ -4541,14 +4690,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -4695,6 +4844,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -4731,6 +4895,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -4738,10 +4912,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -4877,6 +5051,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -4890,17 +5066,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
@@ -5350,6 +5530,10 @@
   --c--contextuals--background--semantic--overlay--primary-hover: var(
     --c--globals--colors--white-100
   );
+  --c--contextuals--background--semantic--overlay--on-surface: var(--c--globals--colors--black-650);
+  --c--contextuals--background--semantic--overlay--transparent: var(
+    --c--globals--colors--black-000
+  );
   --c--contextuals--background--semantic--brand--primary: var(--c--globals--colors--brand-550);
   --c--contextuals--background--semantic--brand--primary-hover: var(
     --c--globals--colors--brand-650
@@ -5461,6 +5645,7 @@
   --c--contextuals--content--logo2: var(--c--globals--colors--logo-2-dark);
   --c--contextuals--content--semantic--contextual--primary: var(--c--globals--colors--black-850);
   --c--contextuals--content--semantic--overlay--primary: var(--c--globals--colors--black-850);
+  --c--contextuals--content--semantic--overlay--secondary: var(--c--globals--colors--black-700);
   --c--contextuals--content--semantic--brand--primary: var(--c--globals--colors--brand-050);
   --c--contextuals--content--semantic--brand--secondary: var(--c--globals--colors--brand-100);
   --c--contextuals--content--semantic--brand--tertiary: var(--c--globals--colors--brand-250);
@@ -5523,14 +5708,14 @@
   --c--components--alert--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--alert--border-radius: 4px;
+  --c--components--alert--border-radius: 8px;
   --c--components--alert--border-color: var(--c--contextuals--border--semantic--neutral--primary);
   --c--components--alert--border-left-color: var(
     --c--contextuals--border--semantic--neutral--primary
   );
   --c--components--alert--font-weight: var(--c--globals--font--weights--medium);
   --c--components--alert--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--alert--icon-size: 19px;
+  --c--components--alert--icon-size: 24px;
   --c--components--alert--additional-font-weight: var(--c--globals--font--weights--regular);
   --c--components--alert--additional-color: var(
     --c--contextuals--content--semantic--neutral--primary
@@ -5677,6 +5862,21 @@
   --c--components--forms-field--color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-field--inline-label-width: max-content;
+  --c--components--forms-field--inline-column-gap: var(--c--globals--spacings--xs);
+  --c--components--forms-field--inline-row-gap: var(--c--globals--spacings--3xs);
+  --c--components--forms-field--label-description-gap: var(--c--globals--spacings--4xs);
+  --c--components--forms-field--label-description-font-size: var(--c--globals--font--sizes--s);
+  --c--components--forms-field--label-description-font-weight: var(
+    --c--globals--font--weights--regular
+  );
+  --c--components--forms-field--label-description-line-height: 1rem;
+  --c--components--forms-field--label-description-color: var(
+    --c--contextuals--content--semantic--neutral--secondary
+  );
+  --c--components--forms-field--label-description-color--disabled: var(
+    --c--contextuals--content--semantic--disabled--primary
+  );
   --c--components--forms-input--font-weight: var(--c--globals--font--weights--regular);
   --c--components--forms-input--font-size: var(--c--globals--font--sizes--sm);
   --c--components--forms-input--border-radius: 4px;
@@ -5713,6 +5913,16 @@
   --c--components--forms-input--value-color--disabled: var(
     --c--contextuals--content--semantic--disabled--primary
   );
+  --c--components--forms-input--inline-min-height: 40px;
+  --c--components--forms-input--inline-border-radius: var(--c--globals--spacings--xxxs);
+  --c--components--forms-input--inline-padding-block: var(--c--globals--spacings--xxs);
+  --c--components--forms-input--inline-padding-inline: var(--c--globals--spacings--xs);
+  --c--components--forms-input--inline-background-color--disabled: var(
+    --c--contextuals--background--semantic--disabled--secondary
+  );
+  --c--components--forms-input--inline-border-color--disabled: var(
+    --c--contextuals--border--semantic--disabled--primary
+  );
   --c--components--forms-labelledbox--label-color--small: var(
     --c--contextuals--content--semantic--neutral--tertiary
   );
@@ -5720,10 +5930,10 @@
     --c--contextuals--content--semantic--neutral--primary
   );
   --c--components--forms-labelledbox--label-color--small--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--label-color--big--disabled: var(
-    --c--contextuals--content--semantic--neutral--secondary
+    --c--contextuals--content--semantic--disabled--primary
   );
   --c--components--forms-labelledbox--classic-label-margin-bottom: var(--c--globals--spacings--xs);
   --c--components--forms-labelledbox--classic-label-font-size: var(--c--globals--font--sizes--sm);
@@ -5859,6 +6069,8 @@
   --c--components--modal--content-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--content-font-weight: var(--c--globals--font--weights--regular);
   --c--components--modal--content-color: var(--c--contextuals--content--semantic--neutral--primary);
+  --c--components--modal--padding: var(--c--globals--spacings--md);
+  --c--components--modal--close-button-size: 28px;
   --c--components--modal--width-small: 342px;
   --c--components--modal--width-medium: 600px;
   --c--components--modal--width-large: 800px;
@@ -5872,17 +6084,21 @@
   --c--components--modal--tab-item-font-size: var(--c--globals--font--sizes--sm);
   --c--components--modal--tab-item-font-weight: var(--c--globals--font--weights--medium);
   --c--components--modal--tab-item-font-weight--active: var(--c--globals--font--weights--bold);
-  --c--components--modal--tab-item-active-background-color: rgba(24, 27, 36, 0.05);
-  --c--components--modal--tab-item-hover-background-color: rgba(24, 27, 36, 0.03);
-  --c--components--toast--slide-in-duration: 1000ms;
-  --c--components--toast--slide-out-duration: 300ms;
-  --c--components--toast--background-color: var(
+  --c--components--modal--tab-item-active-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary-hover
+  );
+  --c--components--modal--tab-item-hover-background-color: var(
+    --c--contextuals--background--semantic--contextual--primary
+  );
+  --c--components--progress-bar--height: 4px;
+  --c--components--progress-bar--border-radius: 50vw;
+  --c--components--progress-bar--color: var(--c--contextuals--background--semantic--brand--primary);
+  --c--components--progress-bar--track-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
   );
-  --c--components--toast--color: var(--c--contextuals--content--semantic--neutral--primary);
-  --c--components--toast--font-weight: var(--c--globals--font--weights--regular);
-  --c--components--toast--icon-size: 19px;
-  --c--components--toast--progress-bar-height: 3px;
+  --c--components--toast--slide-in-duration: 1000ms;
+  --c--components--toast--slide-out-duration: 300ms;
+  --c--components--toast--icon-size: 24px;
   --c--components--tooltip--border-radius: 0.5rem;
   --c--components--tooltip--background-color: var(
     --c--contextuals--background--semantic--neutral--tertiary
