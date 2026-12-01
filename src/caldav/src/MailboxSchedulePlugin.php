@@ -2,6 +2,9 @@
 /**
  * Scheduling with one identity per calendar.
  *
+ * This is the Schedule plugin of the server. It applies to all the
+ * calendars, not only to the mailbox calendars.
+ *
  * SabreDAV takes the scheduling addresses from the principal of the
  * calendar instance. MailboxPlugin adds to them all the mailboxes that the
  * user can write to. When the organizer is one of these mailboxes, SabreDAV
@@ -34,6 +37,7 @@ use Sabre\HTTP\RequestInterface;
 use Sabre\HTTP\ResponseInterface;
 use Sabre\Uri;
 use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\ITip\Broker;
 use Sabre\VObject\Reader;
 
 class MailboxSchedulePlugin extends Plugin
@@ -54,6 +58,21 @@ class MailboxSchedulePlugin extends Plugin
         $server->on('beforeMethod:MOVE', [$this, 'beforeMoveMethod']);
         $server->on('beforeMove', [$this, 'beforeMove']);
         $server->on('afterMove', [$this, 'afterMove']);
+    }
+
+    /**
+     * Returns a broker that also treats a change to SUMMARY, LOCATION,
+     * DESCRIPTION or URL as significant.
+     *
+     * A significant change sends an email update to the attendees. The
+     * changes that SabreDAV treats as significant by default stay
+     * significant. The app keeps the visio link in URL.
+     */
+    protected function createITipBroker(): Broker
+    {
+        $broker = parent::createITipBroker();
+        array_push($broker->significantChangeProperties, 'SUMMARY', 'LOCATION', 'DESCRIPTION', 'URL');
+        return $broker;
     }
 
     public function calendarObjectChange(RequestInterface $request, ResponseInterface $response, VCalendar $vCal, $calendarPath, &$modified, $isNew)
