@@ -10,7 +10,7 @@
  *    Clients thus know that the user can act for the mailbox. The
  *    scheduling of event changes uses the identity of the calendar
  *    first. When the event does not contain this identity, it uses
- *    this set (see MailboxSchedulePlugin).
+ *    this set (see SchedulePlugin).
  *
  * 2. **Share restriction**: Direct CalDAV shares on MAILBOX calendars
  *    are capped to read-only. Write access must come via the internal

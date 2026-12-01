@@ -3,7 +3,7 @@
  * Scheduling with one identity per calendar.
  *
  * This is the Schedule plugin of the server. It applies to all the
- * calendars, not only to the mailbox calendars.
+ * calendars.
  *
  * SabreDAV takes the scheduling addresses from the principal of the
  * calendar instance. MailboxPlugin adds to them all the mailboxes that the
@@ -40,7 +40,7 @@ use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\ITip\Broker;
 use Sabre\VObject\Reader;
 
-class MailboxSchedulePlugin extends Plugin
+class SchedulePlugin extends Plugin
 {
     /**
      * Organizer change of the current MOVE.
