@@ -7,15 +7,18 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Calendars</title>
     <script>
+      var scheme = null;
       try {
-        var scheme = localStorage.getItem("calendars-color-scheme");
-        if (
-          scheme === "dark" ||
-          (scheme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
-        ) {
-          document.documentElement.classList.add("cunningham-theme--dark");
-        }
+        scheme = localStorage.getItem("calendars-color-scheme");
       } catch (e) {}
+      if (
+        scheme === "dark" ||
+        (scheme !== "light" &&
+          window.matchMedia &&
+          matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("cunningham-theme--dark");
+      }
     </script>
   </head>
   <body>
