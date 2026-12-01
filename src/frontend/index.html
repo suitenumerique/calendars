@@ -6,6 +6,24 @@
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Calendars</title>
+    <!-- Apply the dark theme before React loads, to avoid a white flash.
+         It must give the same result as resolveVariant(). -->
+    <script>
+      var scheme = null;
+      try {
+        scheme = localStorage.getItem("calendars-color-scheme");
+      } catch (e) {}
+      if (
+        scheme === "dark" ||
+        (scheme !== "light" &&
+          window.matchMedia &&
+          matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("cunningham-theme--dark");
+        var themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.setAttribute("content", "#2F303D");
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
