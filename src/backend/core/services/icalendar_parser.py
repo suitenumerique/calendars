@@ -3,7 +3,7 @@
 import logging
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from datetime import timezone as dt_timezone
 from typing import Optional
 from urllib.parse import urlparse
@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from django.utils import timezone
 
 import icalendar
+from icalendar.parser import Contentlines
 
 logger = logging.getLogger(__name__)
 
@@ -200,7 +201,13 @@ class ICalendarParser:
             location=cls._optional_text(vevent, "LOCATION"),
             url=cls.sanitize_url(cls._optional_text(vevent, "URL")),
             dtstart=dtstart,
-            dtend=cls._coerce_aware(cls._end(vevent, dtstart_prop.dt)),
+            dtend=cls._coerce_aware(
+                cls._end(
+                    vevent,
+                    dtstart_prop.dt,
+                    cls._duration_text(icalendar_data, cal, vevent),
+                )
+            ),
             organizer_email=organizer_email,
             organizer_name=organizer_name,
             attendee_email=attendee,
@@ -212,12 +219,37 @@ class ICalendarParser:
         )
 
     @staticmethod
-    def _end(vevent, start):
+    def _duration_text(icalendar_data: str, cal: icalendar.Calendar, vevent) -> str:
+        """Return the DURATION value of the VEVENT as written, or "".
+
+        The parsed value is a timedelta. It cannot tell "P1D" from "PT24H".
+        """
+        index = next(i for i, c in enumerate(cal.walk("VEVENT")) if c is vevent)
+        count = -1
+        components: list[str] = []
+        for line in Contentlines.from_ical(icalendar_data):
+            if not line:
+                continue
+            name, _, value = line.parts()
+            name = name.upper()
+            if name == "BEGIN":
+                components.append(value.upper())
+                count += value.upper() == "VEVENT"
+            elif name == "END" and components:
+                components.pop()
+            elif (
+                name == "DURATION" and components[-1:] == ["VEVENT"] and count == index
+            ):
+                return value
+        return ""
+
+    @staticmethod
+    def _end(vevent, start, duration_text: str):
         """Return the DTEND value, or the start plus the DURATION, or None.
 
-        The days of the DURATION keep the local time. Its hours, minutes
-        and seconds are elapsed time, also across a change of the UTC
-        offset.
+        The days and weeks of the DURATION keep the local time. Its hours,
+        minutes and seconds are elapsed time, also across a change of the
+        UTC offset. ``duration_text`` is the DURATION value as written.
         """
         dtend = vevent.get("DTEND")
         if dtend is not None:
@@ -225,9 +257,11 @@ class ICalendarParser:
         duration = vevent.get("DURATION")
         if duration is None:
             return None
-        days = timedelta(days=duration.dt.days)
         if not isinstance(start, datetime) or start.tzinfo is None:
             return start + duration.dt
+        days = icalendar.vDuration.from_ical(
+            duration_text.upper().partition("T")[0] or "P"
+        )
         end = (start + days).astimezone(dt_timezone.utc) + (duration.dt - days)
         return end.astimezone(start.tzinfo)
 

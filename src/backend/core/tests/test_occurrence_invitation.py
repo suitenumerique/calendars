@@ -165,6 +165,7 @@ class TestParseChangedDate:
         [
             ("20270328T013000", "PT2H", datetime(2027, 3, 28, 4, 30)),
             ("20270327T120000", "P1D", datetime(2027, 3, 28, 12)),
+            ("20270327T120000", "PT24H", datetime(2027, 3, 28, 13)),
         ],
     )
     def test_takes_the_duration_across_a_time_change(self, start, duration, end):
