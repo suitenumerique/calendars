@@ -454,6 +454,85 @@ END:VCALENDAR"""
             server.shutdown()
             server.server_close()
 
+    @pytest.mark.parametrize(
+        "change, sends",
+        [
+            ("SUMMARY:New title", True),
+            ("LOCATION:Room 12", True),
+            ("DESCRIPTION:New agenda", True),
+            ("URL:https://visio.example.com/abc-defg-hij", True),
+            ("TRANSP:TRANSPARENT", False),
+        ],
+    )
+    def test_scheduling_callback_for_changed_details(  # pylint: disable=too-many-locals
+        self, change, sends
+    ):
+        """A change to the title, the location, the description or the
+        visio link sends an update to the attendees. A change that the
+        attendees do not see sends no message."""
+        organizer = factories.UserFactory(email="organizer-details@example.com")
+        service = CalendarService()
+        caldav_path = service.create_calendar(
+            organizer, name="Details Calendar", color="#aa5500"
+        )
+
+        server, _port, callback_data = create_test_server()
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        time.sleep(0.5)
+
+        try:
+            client = service._get_client(organizer)  # pylint: disable=protected-access
+            calendar_url = service._calendar_url(caldav_path)  # pylint: disable=protected-access
+
+            try:
+                caldav_calendar = client.calendar(url=calendar_url)
+
+                dtstart = datetime.now() + timedelta(days=3)
+                attendee = "details@external-a.test"
+                fmt = "%Y%m%dT%H%M%SZ"
+
+                def ical(details):
+                    return f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Test//Test Client//EN
+BEGIN:VEVENT
+UID:details-{dtstart.timestamp()}
+DTSTART:{dtstart.strftime(fmt)}
+DTEND:{(dtstart + timedelta(hours=1)).strftime(fmt)}
+{details}
+ORGANIZER;CN=Organizer:mailto:{organizer.email}
+ATTENDEE;RSVP=TRUE:mailto:{attendee}
+END:VEVENT
+END:VCALENDAR"""
+
+                event = caldav_calendar.save_event(ical("SUMMARY:Old title"))
+                _wait_for_callbacks(callback_data, expected_count=1)
+                callback_data["requests"] = []
+
+                if not change.startswith("SUMMARY"):
+                    change = f"SUMMARY:Old title\n{change}"
+                event.data = ical(change)
+                event.save()
+                # Wait for callbacks that are not expected.
+                _wait_for_callbacks(callback_data, expected_count=1, timeout=1.0)
+
+                callbacks = [
+                    (
+                        re.sub(
+                            r"(?i)^mailto:", "", r["headers"].get("X-LS-Recipient", "")
+                        ),
+                        r["headers"].get("X-LS-Method"),
+                    )
+                    for r in callback_data["requests"]
+                ]
+                assert callbacks == ([(attendee, "REQUEST")] if sends else [])
+
+            except NotFoundError:
+                pytest.skip("Calendar not found - CalDAV server may not be running")
+        finally:
+            server.shutdown()
+            server.server_close()
+
     def test_scheduling_callback_attendee_of_one_occurrence_is_known(  # pylint: disable=too-many-locals
         self,
     ):

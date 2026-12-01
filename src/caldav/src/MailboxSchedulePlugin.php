@@ -34,6 +34,7 @@ use Sabre\HTTP\RequestInterface;
 use Sabre\HTTP\ResponseInterface;
 use Sabre\Uri;
 use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\ITip\Broker;
 use Sabre\VObject\Reader;
 
 class MailboxSchedulePlugin extends Plugin
@@ -54,6 +55,20 @@ class MailboxSchedulePlugin extends Plugin
         $server->on('beforeMethod:MOVE', [$this, 'beforeMoveMethod']);
         $server->on('beforeMove', [$this, 'beforeMove']);
         $server->on('afterMove', [$this, 'afterMove']);
+    }
+
+    /**
+     * Returns a broker that also sees a change to the title, the location,
+     * the description or the visio link as significant.
+     *
+     * SabreDAV sends a message only for a significant change. By default,
+     * only a change to the dates or the status is significant.
+     */
+    protected function createITipBroker(): Broker
+    {
+        $broker = parent::createITipBroker();
+        array_push($broker->significantChangeProperties, 'SUMMARY', 'LOCATION', 'DESCRIPTION', 'URL');
+        return $broker;
     }
 
     public function calendarObjectChange(RequestInterface $request, ResponseInterface $response, VCalendar $vCal, $calendarPath, &$modified, $isNew)
