@@ -20,7 +20,7 @@ use Calendars\SabreDav\ResourceAutoSchedulePlugin;
 use Calendars\SabreDav\FreeBusyOrgScopePlugin;
 use Calendars\SabreDav\SharedCalendarPrivacyPlugin;
 use Calendars\SabreDav\MailboxPlugin;
-use Calendars\SabreDav\MailboxSchedulePlugin;
+use Calendars\SabreDav\SchedulePlugin;
 use Calendars\SabreDav\ShareAccessPlugin;
 use Calendars\SabreDav\HiddenCalendarPlugin;
 use Calendars\SabreDav\AvailabilityPlugin;
@@ -367,7 +367,7 @@ $server->addPlugin(new FreeBusyOrgScopePlugin($pdo));
 
 // Add CalDAV scheduling support
 // See https://sabre.io/dav/scheduling/
-$schedulePlugin = new MailboxSchedulePlugin();
+$schedulePlugin = new SchedulePlugin();
 $server->addPlugin($schedulePlugin);
 
 // Resource principal management: auto-scheduling + MKCALENDAR blocking

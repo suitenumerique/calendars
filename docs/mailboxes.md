@@ -295,7 +295,7 @@ Standard flow. SabreDAV's Schedule plugin fires the iMIP callback.
 
 ### Scheduling identity of a calendar
 
-A calendar speaks for one address (`MailboxSchedulePlugin`): a mailbox
+A calendar speaks for one address (`SchedulePlugin`): a mailbox
 calendar for its mailbox, any other calendar for the email of its
 principal. When the event contains this address, scheduling uses only
 this address. Otherwise, it uses the `calendar-user-address-set` of the
