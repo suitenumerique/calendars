@@ -6,8 +6,9 @@
  * exception lands on the intended date with its answer. It also compares
  * the body with a fixture that the backend checks against SabreDAV.
  *
- * To write the fixtures again after a change of the output, run:
- *   npm run fixtures:series-split
+ * The fixtures are file snapshots. To write them again after a change
+ * of the output, run:
+ *   npx vitest run series-split-fixtures -u
  * The comparison skips when the backend folder is missing, for example
  * in the frontend container.
  */
@@ -20,7 +21,6 @@ import { fromWallClock } from "../helpers/timezone";
 import { SPLIT_CASES, type SplitCase } from "./series-split-cases";
 
 const FIXTURES = path.resolve(process.cwd(), "../backend/core/tests/fixtures/series_split");
-const UPDATE = process.env.UPDATE_SERIES_SPLIT_FIXTURES === "1";
 const CAL_URL = "http://srv/cal/";
 
 /** Read an ICS value ("20261217T100000" or "20261217") as wall-clock time. */
@@ -124,13 +124,7 @@ describe("series split fixtures", () => {
     });
 
     it.skipIf(!fs.existsSync(FIXTURES))("matches the committed fixture", async () => {
-      const body = await splitBody(c);
-      const file = path.join(FIXTURES, `${c.name}.ics`);
-      if (UPDATE) {
-        fs.writeFileSync(file, body);
-        return;
-      }
-      expect(body).toBe(fs.readFileSync(file, "utf8"));
+      await expect(await splitBody(c)).toMatchFileSnapshot(path.join(FIXTURES, `${c.name}.ics`));
     });
   });
 });
