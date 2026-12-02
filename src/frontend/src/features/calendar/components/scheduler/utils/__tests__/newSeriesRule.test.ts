@@ -18,6 +18,25 @@ const paris = (wallClock: string): IcsDateObject => ({
 const septemberAt10 = (...days: number[]): Date[] =>
   days.map((day) => paris(`2026-09-${String(day).padStart(2, "0")}T10:00:00`).date);
 
+const octoberAt10 = (...days: number[]): Date[] =>
+  days.map((day) => paris(`2026-10-${String(day).padStart(2, "0")}T10:00:00`).date);
+
+// The 12 occurrences of a monthly rule on the 31st, from January 2026.
+const lastDays = [
+  "2026-01-31",
+  "2026-03-31",
+  "2026-05-31",
+  "2026-07-31",
+  "2026-08-31",
+  "2026-10-31",
+  "2026-12-31",
+  "2027-01-31",
+  "2027-03-31",
+  "2027-05-31",
+  "2027-07-31",
+  "2027-08-31",
+].map((day) => `${day}T00:00:00`);
+
 const weekly = (count?: number): IcsRecurrenceRule => ({ frequency: "WEEKLY", count });
 
 const makeEvent = (
@@ -55,20 +74,28 @@ describe("getNewSeriesRule", () => {
 
   it("counts the occurrences that an EXDATE removes", () => {
     const event = makeEvent(weekly(8), { exceptionDates: [paris("2026-09-10T10:00:00")] });
-    const occurrences = septemberAt10(3, 17, 24);
+    const occurrences = [...septemberAt10(3, 17, 24), ...octoberAt10(1, 8, 15, 22)];
     expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
   });
 
   it("ignores an EXDATE that is not an occurrence", () => {
     const event = makeEvent(weekly(8), { exceptionDates: [paris("2026-09-11T10:00:00")] });
-    const occurrences = septemberAt10(3, 10, 17, 24);
+    const occurrences = [...septemberAt10(3, 10, 17, 24), ...octoberAt10(1, 8, 15, 22)];
+    expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
+  });
+
+  it("finds the matching EXDATEs in a mix", () => {
+    const event = makeEvent(weekly(8), {
+      exceptionDates: [paris("2026-09-10T10:00:00"), paris("2026-09-11T10:00:00")],
+    });
+    const occurrences = [...septemberAt10(3, 17, 24), ...octoberAt10(1, 8, 15, 22)];
     expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
   });
 
   it("counts each occurrence once", () => {
     const tenth = paris("2026-09-10T10:00:00");
     const event = makeEvent(weekly(8), { exceptionDates: [tenth, tenth] });
-    const occurrences = septemberAt10(3, 10, 17, 24);
+    const occurrences = [...septemberAt10(3, 17, 24), ...octoberAt10(1, 8, 15, 22)];
     expect(getNewSeriesRule(event, utc("2026-10-01T10:00:00"), occurrences)).toEqual(weekly(4));
   });
 
@@ -79,6 +106,30 @@ describe("getNewSeriesRule", () => {
     );
     // A monthly rule on the 31st skips the shorter months.
     const occurrences = [utc("2026-01-31T00:00:00"), utc("2026-03-31T00:00:00")];
+    expect(getNewSeriesRule(event, utc("2026-05-31T00:00:00"), occurrences)?.count).toBe(10);
+  });
+
+  it("skips the months without the day of the start", () => {
+    const event = makeEvent(
+      { frequency: "MONTHLY", count: 12 },
+      {
+        start: { date: utc("2026-01-31T00:00:00"), type: "DATE" },
+        exceptionDates: [{ date: utc("2026-03-31T00:00:00"), type: "DATE" }],
+      },
+    );
+    const occurrences = lastDays.filter((d) => !d.startsWith("2026-03")).map(utc);
+    expect(getNewSeriesRule(event, utc("2026-05-31T00:00:00"), occurrences)?.count).toBe(10);
+  });
+
+  it("ignores an EXDATE at the end of a short month", () => {
+    const event = makeEvent(
+      { frequency: "MONTHLY", count: 12 },
+      {
+        start: { date: utc("2026-01-31T00:00:00"), type: "DATE" },
+        exceptionDates: [{ date: utc("2026-02-28T00:00:00"), type: "DATE" }],
+      },
+    );
+    const occurrences = lastDays.map(utc);
     expect(getNewSeriesRule(event, utc("2026-05-31T00:00:00"), occurrences)?.count).toBe(10);
   });
 

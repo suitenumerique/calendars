@@ -36,10 +36,33 @@ const expandUntil = (rule: IcsRecurrenceRule, start: Date, end: Date): Date[] =>
   }).map(localToFakeUtc);
 
 /**
+ * Give the EXDATEs, as wall-clock times, that remove an occurrence of the
+ * rule. COUNT includes these occurrences, so the server gives `count - n`
+ * occurrences when `n` EXDATEs match. This settles the case where all or
+ * none of the EXDATEs match. A mix falls back to the expansion of ts-ics,
+ * which can differ from the server.
+ */
+const matchingExdates = (
+  rule: IcsRecurrenceRule,
+  count: number,
+  start: Date,
+  cutoff: Date,
+  exdates: number[],
+  occurrenceCount: number,
+): number[] => {
+  const matching = count - occurrenceCount;
+  if (matching === 0) return [];
+  if (matching === exdates.length) return exdates;
+  const slots = new Set(expandUntil(rule, start, cutoff).map((d) => d.getTime()));
+  return exdates.filter((t) => slots.has(t));
+};
+
+/**
  * Get the recurrence rule of the series that starts at `cutoff` when a
  * series splits in two. `cutoff` is the first occurrence of the new
- * series, in fake UTC. `occurrences` are the instants of the occurrences
- * of the source series, without the EXDATEs, as the server expands them.
+ * series, in fake UTC. `occurrences` are the instants of all the
+ * occurrences of the source series, without the EXDATEs, as the server
+ * expands them.
  *
  * A rule with a COUNT gets the number of occurrences from the cutoff.
  * COUNT also counts the occurrences that an EXDATE removes, but not an
@@ -53,17 +76,18 @@ export const getNewSeriesRule = (
   const rule = sourceEvent.recurrenceRule;
   if (!rule?.count) return rule;
 
-  const toWallClock = (d: Date) => toSeriesWallClock(sourceEvent, d);
-  const slots = new Set(
-    expandUntil(rule, toWallClock(sourceEvent.start.date), cutoff).map((d) => d.getTime()),
+  const toWallClock = (d: Date) => toSeriesWallClock(sourceEvent, d).getTime();
+  const exdates = [...new Set((sourceEvent.exceptionDates ?? []).map((d) => toWallClock(d.date)))];
+  const excluded = matchingExdates(
+    rule,
+    rule.count,
+    new Date(toWallClock(sourceEvent.start.date)),
+    cutoff,
+    exdates,
+    occurrences.length,
   );
-  const excluded = (sourceEvent.exceptionDates ?? [])
-    .map((d) => toWallClock(d.date))
-    .filter((d) => slots.has(d.getTime()));
   const before = new Set(
-    [...occurrences.map(toWallClock), ...excluded]
-      .map((d) => d.getTime())
-      .filter((t) => t < cutoff.getTime()),
+    [...occurrences.map(toWallClock), ...excluded].filter((t) => t < cutoff.getTime()),
   ).size;
 
   return { ...rule, count: Math.max(rule.count - before, 1) };
