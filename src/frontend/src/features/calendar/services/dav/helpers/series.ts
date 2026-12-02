@@ -1,4 +1,10 @@
-import { getEventEnd, type IcsAttendee, type IcsDateObject, type IcsEvent } from "ts-ics";
+import {
+  getEventEnd,
+  type IcsAttendee,
+  type IcsDateObject,
+  type IcsEvent,
+  type IcsRecurrenceRule,
+} from "ts-ics";
 
 import { toWallClock } from "./timezone";
 
@@ -106,6 +112,39 @@ const durationOf = (event: IcsEvent, zone: string | undefined): number | undefin
   return getEventEnd(event).getTime() - event.start.date.getTime();
 };
 
+/**
+ * Give the parts of a rule that place its dates, in a stable order. The
+ * bounds (COUNT and UNTIL) and the default interval are left out.
+ */
+const patternOf = (rule: IcsRecurrenceRule): [string, unknown][] => {
+  const { count: _count, until: _until, ...parts } = rule;
+  return Object.entries({ ...parts, interval: parts.interval ?? 1 })
+    .filter(([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0))
+    .sort(([a], [b]) => a.localeCompare(b));
+};
+
+/**
+ * Tell if a fixed offset from `from` to `to` maps each date of the old
+ * rule to the date at the same position in the new rule. It does when
+ * the rules match and the edit keeps the date. It also does for a daily
+ * or weekly rule that takes its day from the start.
+ */
+const offsetKeepsPositions = (
+  oldRule: IcsRecurrenceRule | undefined,
+  newRule: IcsRecurrenceRule | undefined,
+  from: Date,
+  to: Date,
+): boolean => {
+  if (!oldRule || !newRule) return false;
+  const pattern = patternOf(oldRule);
+  if (JSON.stringify(pattern) !== JSON.stringify(patternOf(newRule))) return false;
+  if (from.toISOString().slice(0, 10) === to.toISOString().slice(0, 10)) return true;
+  const dayFromStart = pattern.every(([key]) =>
+    ["frequency", "interval", "workweekStart"].includes(key),
+  );
+  return dayFromStart && (oldRule.frequency === "DAILY" || oldRule.frequency === "WEEKLY");
+};
+
 /** Give a date at the wall-clock time, in the format of the start of the master. */
 const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
   date: wall,
@@ -122,8 +161,9 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  *
  * The attendees keep the PARTSTAT of the old master, not the answer for
  * one date. The overrides and EXDATEs after the cutoff move to the new
- * series. Their RECURRENCE-ID moves with the new start. An override that
- * does not move its date moves with the new start too. The overrides get
+ * series. Their RECURRENCE-ID moves with the new start. When this move
+ * does not give the matching date of the new rule, they are dropped. An
+ * override that does not move its date moves with the new start too. The overrides get
  * the attendee change of the edit. They get the edited title, location
  * and description where they inherit the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
@@ -139,10 +179,18 @@ export const splitSeries = (
   const offset = newStart.getTime() - cutoff.getTime();
   const fromCutoff = (value: IcsDateObject): number =>
     wallClock(value, timezone).getTime() - cutoff.getTime();
+  const keepsPositions = offsetKeepsPositions(
+    oldMaster.recurrenceRule,
+    newMaster.recurrenceRule,
+    cutoff,
+    newStart,
+  );
+  const movesToNewSeries = (value: IcsDateObject): boolean =>
+    keepsPositions && fromCutoff(value) > 0;
   const shift = (value: IcsDateObject): IcsDateObject =>
     atWallClock(newMaster, new Date(wallClock(value, timezone).getTime() + offset));
 
-  const exceptionDates = oldMaster.exceptionDates?.filter((d) => fromCutoff(d) > 0).map(shift);
+  const exceptionDates = oldMaster.exceptionDates?.filter(movesToNewSeries).map(shift);
   const master: IcsEvent = {
     ...newMaster,
     attendees: withPartstatsFrom(newMaster.attendees, oldMaster),
@@ -172,7 +220,7 @@ export const splitSeries = (
     const end = atWallClock(newMaster, new Date(start.date.getTime() + newDuration));
     return { ...moved, start, end, duration: undefined } as IcsEvent;
   };
-  const moved = overrides.filter((e) => fromCutoff(e.recurrenceId!.value) > 0).map(moveOverride);
+  const moved = overrides.filter((e) => movesToNewSeries(e.recurrenceId!.value)).map(moveOverride);
 
   const edited = overrides.find((e) => fromCutoff(e.recurrenceId!.value) === 0);
   const answers = edited && withPartstatsFrom(master.attendees, edited);

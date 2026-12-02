@@ -280,3 +280,83 @@ describe("splitSeries", () => {
     expect(result.overrides).toEqual([]);
   });
 });
+
+describe("splitSeries, later dates that a fixed offset cannot place", () => {
+  /** The edit of 2026-12-17 with another start, on `day` at 10:00. */
+  const editedOn = (events: IcsEvent[], day: number, rule: IcsEvent["recurrenceRule"]) => {
+    const event = edited(events);
+    const at = (date: Date) => ({ ...event.start, date, local: { ...event.start.local!, date } });
+    return {
+      ...event,
+      start: at(wall(day, 10)),
+      end: at(wall(day, 11)),
+      recurrenceRule: rule,
+    } as IcsEvent;
+  };
+  const withRule = (events: IcsEvent[], rule: IcsEvent["recurrenceRule"]) =>
+    events.map((e) => (e.recurrenceId ? e : { ...e, recurrenceRule: rule }));
+
+  it("moves them when a weekly series moves to another day", () => {
+    const events = source();
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(
+      events,
+      master,
+      editedOn(events, 18, { frequency: "WEEKLY" }),
+      wall(17, 9),
+    );
+
+    const moved = result.overrides.find((e) => e.summary === "Weekly (moved)")!;
+    expect(moved.recurrenceId!.value.local?.date).toEqual(wall(25, 10));
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([
+      new Date(Date.UTC(2027, 0, 1, 10)),
+    ]);
+  });
+
+  it("drops them when the edit changes the rule", () => {
+    const events = source();
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(
+      events,
+      master,
+      editedOn(events, 17, { frequency: "WEEKLY", interval: 2 }),
+      wall(17, 9),
+    );
+
+    expect(result.master.exceptionDates).toBeUndefined();
+    expect(result.overrides.map((e) => e.recurrenceId?.value.local?.date)).toEqual([wall(17, 10)]);
+  });
+
+  it("drops them when a monthly series moves to another day", () => {
+    const events = withRule(source(), { frequency: "MONTHLY", count: 12 });
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(
+      events,
+      master,
+      editedOn(events, 18, { frequency: "MONTHLY" }),
+      wall(17, 9),
+    );
+
+    expect(result.master.exceptionDates).toBeUndefined();
+    expect(result.overrides.map((e) => e.recurrenceId?.value.local?.date)).toEqual([wall(18, 10)]);
+  });
+
+  it("moves them when a monthly series keeps its day", () => {
+    const events = withRule(source(), { frequency: "MONTHLY", count: 12 });
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(
+      events,
+      master,
+      editedOn(events, 17, { frequency: "MONTHLY", interval: 1 }),
+      wall(17, 9),
+    );
+
+    const moved = result.overrides.find((e) => e.summary === "Weekly (moved)")!;
+    expect(moved.recurrenceId!.value.local?.date).toEqual(wall(24, 10));
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([wall(31, 10)]);
+  });
+});
