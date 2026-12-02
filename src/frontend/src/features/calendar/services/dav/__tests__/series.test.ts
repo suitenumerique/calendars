@@ -272,6 +272,30 @@ describe("splitSeries", () => {
     expect(moved.url).toBe("https://visio.example/new");
   });
 
+  it("applies the edited visibility and availability to the later overrides", () => {
+    const events = source();
+    const master = events.find((e) => !e.recurrenceId)!;
+    const next: IcsEvent = { ...edited(events), class: "PRIVATE", timeTransparent: "TRANSPARENT" };
+
+    const result = splitSeries(events, master, next, wall(17, 9));
+
+    const answer = result.overrides.find((e) => e.summary === "Weekly (answer)")!;
+    expect(answer.class).toBe("PRIVATE");
+    expect(answer.timeTransparent).toBe("TRANSPARENT");
+  });
+
+  it("treats a missing visibility as public", () => {
+    const events = source().map((e) =>
+      e.recurrenceId ? { ...e, class: undefined } : { ...e, class: "PUBLIC" as const },
+    );
+    const master = events.find((e) => !e.recurrenceId)!;
+    const next: IcsEvent = { ...edited(events), class: "PRIVATE" };
+
+    const result = splitSeries(events, master, next, wall(17, 9));
+
+    for (const override of result.overrides) expect(override.class).toBe("PRIVATE");
+  });
+
   it("gives the organizer of the new series to the moved overrides", () => {
     const events = source();
     const master = events.find((e) => !e.recurrenceId)!;

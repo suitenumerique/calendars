@@ -55,7 +55,14 @@ const withSeriesAttendeeChange = (
   return { ...override, attendees: attendees.length > 0 ? attendees : undefined };
 };
 
-const DETAILS = ["summary", "location", "description", "url"] as const;
+const DETAILS = ["summary", "location", "description", "url", "class", "timeTransparent"] as const;
+
+type Detail = (typeof DETAILS)[number];
+
+/** The value that a missing detail has in RFC 5545. */
+const DEFAULTS: Partial<Record<Detail, string>> = { class: "PUBLIC", timeTransparent: "OPAQUE" };
+
+const detailOf = (event: IcsEvent, key: Detail) => event[key] ?? DEFAULTS[key];
 
 /**
  * Give the edited details of `newMaster` for each detail that `override`
@@ -65,9 +72,12 @@ const inheritedDetails = (
   override: IcsEvent,
   oldMaster: IcsEvent,
   newMaster: IcsEvent,
-): Partial<Pick<IcsEvent, (typeof DETAILS)[number]>> =>
+): Partial<Pick<IcsEvent, Detail>> =>
   Object.fromEntries(
-    DETAILS.filter((key) => override[key] === oldMaster[key]).map((key) => [key, newMaster[key]]),
+    DETAILS.filter((key) => detailOf(override, key) === detailOf(oldMaster, key)).map((key) => [
+      key,
+      newMaster[key],
+    ]),
   );
 
 /**
@@ -180,8 +190,8 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  * does not give the matching date of the new rule, they are dropped. An
  * override that does not move its date moves with the new start too. The overrides get
  * the attendee change and the organizer of the edit. They get the
- * edited title, location, description and video link where they inherit
- * the old ones. An answer for the
+ * edited title, location, description, video link, visibility and
+ * availability where they inherit the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
  */
 export const splitSeries = (
