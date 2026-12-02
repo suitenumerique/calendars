@@ -6,7 +6,7 @@ import {
   type IcsRecurrenceRule,
 } from "ts-ics";
 
-import { toWallClock } from "./timezone";
+import { fromWallClock, toWallClock } from "./timezone";
 
 const emailsOf = (attendees: IcsAttendee[] | undefined): Set<string> =>
   new Set(attendees?.map((a) => a.email.toLowerCase()));
@@ -202,16 +202,16 @@ export const splitSeries = (
   newMaster: IcsEvent,
   cutoff: Date,
 ): SplitSeries => {
-  // The cutoff is a wall-clock time. A series with no TZID (UTC) has no
-  // own timezone, so the cutoff is in the timezone of the edit.
-  const timezone =
-    oldMaster.start.local?.timezone ??
-    newMaster.start.local?.timezone ??
-    Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // `zone` is the timezone of the old dates. With no TZID, they are in
+  // UTC, and the cutoff (in the timezone of the edit) moves to UTC too.
+  const zone = oldMaster.start.local?.timezone;
+  const editZone =
+    newMaster.start.local?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const allDay = oldMaster.start.type === "DATE";
+  const cutoffInZone = zone || allDay ? cutoff : fromWallClock(cutoff, editZone);
   const newStart = newMaster.start.local?.date ?? newMaster.start.date;
-  const offset = newStart.getTime() - cutoff.getTime();
   const fromCutoff = (value: IcsDateObject): number =>
-    wallClock(value, timezone).getTime() - cutoff.getTime();
+    wallClock(value, zone).getTime() - cutoffInZone.getTime();
   const keepsPositions = offsetKeepsPositions(
     oldMaster.recurrenceRule,
     newMaster.recurrenceRule,
@@ -219,9 +219,9 @@ export const splitSeries = (
     newStart,
   );
   const shift = (value: IcsDateObject): IcsDateObject =>
-    atWallClock(newMaster, new Date(wallClock(value, timezone).getTime() + offset));
+    atWallClock(newMaster, new Date(newStart.getTime() + fromCutoff(value)));
   const until = newMaster.recurrenceRule?.until;
-  const untilWall = until && wallClock(until, timezone);
+  const untilWall = until && wallClock(until, newMaster.start.local?.timezone);
   const untilEnd = untilWall && untilWall.getTime() + (until.type === "DATE" ? DAY_MS : 1);
   /** Tell if a date after the cutoff moves to a date of the new series. */
   const movesToNewSeries = (value: IcsDateObject): boolean =>
@@ -250,7 +250,7 @@ export const splitSeries = (
     if (ownTime) return moved;
     const start = shift(override.start);
     // An override with the duration of the old master takes the new one.
-    if (durationOf(override, timezone) !== durationOf(oldMaster, timezone)) {
+    if (durationOf(override, zone) !== durationOf(oldMaster, zone)) {
       return { ...moved, start, ...(override.end && { end: shift(override.end) }) } as IcsEvent;
     }
     if (newMaster.duration) {

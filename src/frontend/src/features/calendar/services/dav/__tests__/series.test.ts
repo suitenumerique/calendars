@@ -469,4 +469,93 @@ describe("splitSeries, series in UTC", () => {
     const first = result.overrides.find((e) => partstatOf(e, "guest@x.test") === "DECLINED");
     expect(first?.recurrenceId?.value.local?.date).toEqual(wall(17, 10));
   });
+
+  it("keeps the dates of the series across a DST change", () => {
+    // Weekly at 09:00 UTC from 2026-03-05. Paris moves to summer time on
+    // 2026-03-29. The date of 2026-04-02 is deleted. The guest answers
+    // "maybe" for 2026-04-09 only.
+    const events = convertIcsCalendar(
+      undefined,
+      [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//test//EN",
+        "BEGIN:VEVENT",
+        "UID:old",
+        "DTSTAMP:20260101T000000Z",
+        "DTSTART:20260305T090000Z",
+        "DTEND:20260305T100000Z",
+        "RRULE:FREQ=WEEKLY",
+        "EXDATE:20260402T090000Z",
+        "SUMMARY:Weekly",
+        "ATTENDEE;PARTSTAT=ACCEPTED:mailto:guest@x.test",
+        "END:VEVENT",
+        "BEGIN:VEVENT",
+        "UID:old",
+        "DTSTAMP:20260101T000000Z",
+        "RECURRENCE-ID:20260409T090000Z",
+        "DTSTART:20260409T090000Z",
+        "DTEND:20260409T100000Z",
+        "SUMMARY:Weekly",
+        "ATTENDEE;PARTSTAT=TENTATIVE:mailto:guest@x.test",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n"),
+    ).events!;
+    const master = events.find((e) => !e.recurrenceId)!;
+    const at = (month: number, day: number, hours: number) => {
+      const date = new Date(Date.UTC(2026, month - 1, day, hours));
+      return {
+        type: "DATE-TIME" as const,
+        date,
+        local: { date, timezone: "Europe/Paris", tzoffset: "+0100" },
+      };
+    };
+    // The edit of 2026-03-19 keeps its time, 10:00 in Paris.
+    const next = {
+      ...master,
+      uid: "new",
+      start: at(3, 19, 10),
+      end: at(3, 19, 11),
+      summary: "Weekly sync",
+    } as IcsEvent;
+
+    const result = splitSeries(events, master, next, new Date(Date.UTC(2026, 2, 19, 10)));
+
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([
+      new Date(Date.UTC(2026, 3, 2, 10)),
+    ]);
+    const answer = result.overrides.find((e) => partstatOf(e, "guest@x.test") === "TENTATIVE")!;
+    expect(answer.recurrenceId!.value.local?.date).toEqual(new Date(Date.UTC(2026, 3, 9, 10)));
+  });
+
+  it("keeps the dates of an all-day series", () => {
+    const events = convertIcsCalendar(
+      undefined,
+      [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//test//EN",
+        "BEGIN:VEVENT",
+        "UID:old",
+        "DTSTAMP:20260101T000000Z",
+        "DTSTART;VALUE=DATE:20261203",
+        "DTEND;VALUE=DATE:20261204",
+        "RRULE:FREQ=WEEKLY",
+        "EXDATE;VALUE=DATE:20261231",
+        "SUMMARY:Weekly",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n"),
+    ).events!;
+    const master = events.find((e) => !e.recurrenceId)!;
+    const day = (d: number) => ({ type: "DATE" as const, date: new Date(Date.UTC(2026, 11, d)) });
+    const next = { ...master, uid: "new", start: day(17), end: day(18) } as IcsEvent;
+
+    const result = splitSeries(events, master, next, new Date(Date.UTC(2026, 11, 17)));
+
+    expect(result.master.exceptionDates?.map((d) => d.date)).toEqual([
+      new Date(Date.UTC(2026, 11, 31)),
+    ]);
+  });
 });
