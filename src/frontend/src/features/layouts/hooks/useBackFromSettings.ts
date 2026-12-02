@@ -3,10 +3,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useLeftPanel } from "@/features/layouts/contexts/LeftPanelContext";
 
 /**
- * Return a callback that goes to the calendar. On tablet and mobile, it also
- * opens the side panel.
+ * Return a callback for the back arrow of a settings page. On desktop, it
+ * goes to the calendar. On tablet and mobile, it goes to the side panel,
+ * which holds the links to the settings pages.
  */
-export const useBackToCalendar = () => {
+export const useBackFromSettings = () => {
   const navigate = useNavigate();
   const { isTablet } = useResponsive();
   const { setIsLeftPanelOpen } = useLeftPanel();

@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input, useModal } from "@gouvfr-lasuite/ui-components";
-import { useBackToCalendar } from "@/features/layouts/hooks/useBackToCalendar";
+import { useBackFromSettings } from "@/features/layouts/hooks/useBackFromSettings";
 import { useAuth } from "@/features/auth/Auth";
 import { ResourceCard } from "./ResourceCard";
 import { CreateResourceModal } from "./CreateResourceModal";
@@ -25,7 +25,7 @@ type ResourceListProps = {
 export const ResourceList = ({ resources, isLoading, onRefresh }: ResourceListProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const backToCalendar = useBackToCalendar();
+  const goBack = useBackFromSettings();
   const canAdmin = user?.can_admin ?? false;
 
   const createModal = useModal();
@@ -63,7 +63,7 @@ export const ResourceList = ({ resources, isLoading, onRefresh }: ResourceListPr
             color="neutral"
             size="small"
             icon={<ArrowLeft />}
-            onClick={backToCalendar}
+            onClick={goBack}
             aria-label={t("app_title")}
           />
           <h2>{t("resources.title")}</h2>
