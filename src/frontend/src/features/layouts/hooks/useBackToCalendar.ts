@@ -3,9 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useLeftPanel } from "@/features/layouts/contexts/LeftPanelContext";
 
 /**
- * Return a callback that goes back to the calendar. On tablet and mobile,
- * the user opens the settings pages from the side panel, so the callback
- * opens the side panel again.
+ * Return a callback that goes to the calendar. On tablet and mobile, it also
+ * opens the side panel.
  */
 export const useBackToCalendar = () => {
   const navigate = useNavigate();
