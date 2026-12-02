@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@gouvfr-lasuite/ui-components";
-import { useNavigate } from "@tanstack/react-router";
+import { useBackToCalendar } from "@/features/layouts/hooks/useBackToCalendar";
 import { addToast, ToasterItem } from "@/features/ui/components/toaster/Toaster";
 import { useWorkingHours } from "../api/useWorkingHours";
 import { type AvailabilitySlot, type AvailabilitySlots, generateSlotId } from "../types";
@@ -16,7 +16,7 @@ interface AvailabilityFormProps {
 
 const AvailabilityForm = ({ initialSlots, onSave, isSaving }: AvailabilityFormProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const backToCalendar = useBackToCalendar();
 
   const [slots, setSlots] = useState<AvailabilitySlots>(initialSlots);
 
@@ -78,7 +78,7 @@ const AvailabilityForm = ({ initialSlots, onSave, isSaving }: AvailabilityFormPr
             color="neutral"
             size="small"
             icon={<ArrowLeft />}
-            onClick={() => void navigate({ to: "/" })}
+            onClick={backToCalendar}
             aria-label={t("app_title")}
           />
           <h2>{t("settings.workingHours.title")}</h2>

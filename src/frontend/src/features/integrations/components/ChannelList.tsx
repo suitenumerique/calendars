@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, useModal } from "@gouvfr-lasuite/ui-components";
-import { useNavigate } from "@tanstack/react-router";
+import { useBackToCalendar } from "@/features/layouts/hooks/useBackToCalendar";
 import { useChannels } from "../api/useChannels";
 import { ChannelCard } from "./ChannelCard";
 import { ChannelModal } from "./ChannelModal";
@@ -12,7 +12,7 @@ import type { Channel } from "../types";
 
 export const ChannelList = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const backToCalendar = useBackToCalendar();
   const { data: channels, isLoading } = useChannels();
   const createModal = useModal();
 
@@ -27,7 +27,7 @@ export const ChannelList = () => {
             color="neutral"
             size="small"
             icon={<ArrowLeft />}
-            onClick={() => void navigate({ to: "/" })}
+            onClick={backToCalendar}
             aria-label={t("app_title")}
           />
           <h2>{t("integrations.title")}</h2>

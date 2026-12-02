@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Input, useModal } from "@gouvfr-lasuite/ui-components";
-import { useNavigate } from "@tanstack/react-router";
+import { useBackToCalendar } from "@/features/layouts/hooks/useBackToCalendar";
 import { useAuth } from "@/features/auth/Auth";
 import { ResourceCard } from "./ResourceCard";
 import { CreateResourceModal } from "./CreateResourceModal";
@@ -25,7 +25,7 @@ type ResourceListProps = {
 export const ResourceList = ({ resources, isLoading, onRefresh }: ResourceListProps) => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const navigate = useNavigate();
+  const backToCalendar = useBackToCalendar();
   const canAdmin = user?.can_admin ?? false;
 
   const createModal = useModal();
@@ -63,7 +63,7 @@ export const ResourceList = ({ resources, isLoading, onRefresh }: ResourceListPr
             color="neutral"
             size="small"
             icon={<ArrowLeft />}
-            onClick={() => void navigate({ to: "/" })}
+            onClick={backToCalendar}
             aria-label={t("app_title")}
           />
           <h2>{t("resources.title")}</h2>
