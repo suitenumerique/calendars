@@ -93,6 +93,19 @@ const wallClock = (value: IcsDateObject, timezone: string | undefined): Date => 
   return toWallClock(value.date, timezone);
 };
 
+/**
+ * Give the duration of an event. A DTEND gives a wall-clock duration, so
+ * a date over a DST change compares well. No DTEND and no DURATION gives
+ * undefined.
+ */
+const durationOf = (event: IcsEvent, zone: string | undefined): number | undefined => {
+  if (event.end) {
+    return wallClock(event.end, zone).getTime() - wallClock(event.start, zone).getTime();
+  }
+  if (!event.duration) return undefined;
+  return getEventEnd(event).getTime() - event.start.date.getTime();
+};
+
 /** Give a date at the wall-clock time, in the format of the start of the master. */
 const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
   date: wall,
@@ -128,18 +141,6 @@ export const splitSeries = (
     wallClock(value, timezone).getTime() - cutoff.getTime();
   const shift = (value: IcsDateObject): IcsDateObject =>
     atWallClock(newMaster, new Date(wallClock(value, timezone).getTime() + offset));
-  /**
-   * Give the duration of an event. A DTEND gives a wall-clock duration, so
-   * a date over a DST change compares well. No DTEND and no DURATION gives
-   * undefined.
-   */
-  const durationOf = (event: IcsEvent, zone = timezone): number | undefined => {
-    if (event.end) {
-      return wallClock(event.end, zone).getTime() - wallClock(event.start, zone).getTime();
-    }
-    if (!event.duration) return undefined;
-    return getEventEnd(event).getTime() - event.start.date.getTime();
-  };
 
   const exceptionDates = oldMaster.exceptionDates?.filter((d) => fromCutoff(d) > 0).map(shift);
   const master: IcsEvent = {
@@ -160,7 +161,7 @@ export const splitSeries = (
     if (ownTime) return moved;
     const start = shift(override.start);
     // An override with the duration of the old master takes the new one.
-    if (durationOf(override) !== durationOf(oldMaster)) {
+    if (durationOf(override, timezone) !== durationOf(oldMaster, timezone)) {
       return { ...moved, start, ...(override.end && { end: shift(override.end) }) } as IcsEvent;
     }
     if (newMaster.duration) {
