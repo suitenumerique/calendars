@@ -255,6 +255,7 @@ describe("splitSeries", () => {
       summary: "Weekly sync",
       location: "Room B",
       description: "New agenda",
+      url: "https://visio.example/new",
     };
 
     const result = splitSeries(events, master, next, wall(17, 9));
@@ -264,9 +265,24 @@ describe("splitSeries", () => {
       summary: "Weekly sync",
       location: "Room B",
       description: "New agenda",
+      url: "https://visio.example/new",
     });
     const moved = result.overrides.find((e) => e.summary === "Weekly (moved)")!;
     expect(moved.location).toBe("Room B");
+    expect(moved.url).toBe("https://visio.example/new");
+  });
+
+  it("gives the organizer of the new series to the moved overrides", () => {
+    const events = source();
+    const master = events.find((e) => !e.recurrenceId)!;
+    const next: IcsEvent = { ...edited(events), organizer: { email: "other@x.test" } };
+
+    const result = splitSeries(events, master, next, wall(17, 9));
+
+    expect(result.overrides.length).toBeGreaterThan(1);
+    for (const override of result.overrides) {
+      expect(override.organizer?.email).toBe("other@x.test");
+    }
   });
 
   it("adds no override when the edited date has no own answer", () => {

@@ -55,7 +55,7 @@ const withSeriesAttendeeChange = (
   return { ...override, attendees: attendees.length > 0 ? attendees : undefined };
 };
 
-const DETAILS = ["summary", "location", "description"] as const;
+const DETAILS = ["summary", "location", "description", "url"] as const;
 
 /**
  * Give the edited details of `newMaster` for each detail that `override`
@@ -179,8 +179,9 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  * series. Their RECURRENCE-ID moves with the new start. When this move
  * does not give the matching date of the new rule, they are dropped. An
  * override that does not move its date moves with the new start too. The overrides get
- * the attendee change of the edit. They get the edited title, location
- * and description where they inherit the old ones. An answer for the
+ * the attendee change and the organizer of the edit. They get the
+ * edited title, location, description and video link where they inherit
+ * the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
  */
 export const splitSeries = (
@@ -217,6 +218,8 @@ export const splitSeries = (
     const recurrenceId = override.recurrenceId!;
     const moved = {
       ...withSeriesChange(override, oldMaster, master),
+      // SabreDAV refuses a series whose components have other organizers.
+      organizer: master.organizer ?? override.organizer,
       uid: master.uid,
       recurrenceId: { ...recurrenceId, value: shift(recurrenceId.value) },
     };
