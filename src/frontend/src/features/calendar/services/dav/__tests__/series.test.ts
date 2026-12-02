@@ -427,4 +427,46 @@ describe("splitSeries, later dates that a fixed offset cannot place", () => {
 
     expect(result.master.exceptionDates).toBeUndefined();
   });
+
+  it("drops them when they move after the UNTIL of the series", () => {
+    const rule = {
+      frequency: "WEEKLY" as const,
+      until: { type: "DATE-TIME" as const, date: new Date(Date.UTC(2027, 0, 7, 22, 59, 59)) },
+    };
+    const events = withRule(source(), rule);
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(events, master, editedOn(events, 24, rule), wall(17, 9));
+
+    expect(result.overrides.find((e) => e.summary === "Weekly (answer)")).toBeUndefined();
+    expect(result.overrides.find((e) => e.summary === "Weekly (moved)")).toBeDefined();
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([
+      new Date(Date.UTC(2027, 0, 7, 10)),
+    ]);
+  });
+});
+
+describe("splitSeries, series in UTC", () => {
+  // The same series at 08:00 UTC (09:00 in Paris), with no TZID.
+  const utc = (): IcsEvent[] =>
+    convertIcsCalendar(
+      undefined,
+      ICS.replace(/;TZID=Europe\/Paris:(\d{8})T090000/g, ":$1T080000Z").replace(
+        /;TZID=Europe\/Paris:(\d{8})T100000/g,
+        ":$1T090000Z",
+      ),
+    ).events!;
+
+  it("reads the dates in the timezone of the edit", () => {
+    const events = utc();
+    const master = events.find((e) => !e.recurrenceId)!;
+    expect(master.start.local).toBeUndefined();
+
+    // The form writes the edit in the timezone of the browser.
+    const result = splitSeries(events, master, edited(source()), wall(17, 9));
+
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([wall(31, 10)]);
+    const first = result.overrides.find((e) => partstatOf(e, "guest@x.test") === "DECLINED");
+    expect(first?.recurrenceId?.value.local?.date).toEqual(wall(17, 10));
+  });
 });

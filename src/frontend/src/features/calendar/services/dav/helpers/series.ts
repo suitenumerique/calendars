@@ -182,16 +182,18 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  *
  * `newMaster` is the edited occurrence, with the UID and the RRULE of the
  * new series. `cutoff` is the original time of the edited occurrence, as
- * wall-clock time in the timezone of `oldMaster`.
+ * wall-clock time in the timezone of `oldMaster`, or of the edit when
+ * `oldMaster` has no timezone.
  *
  * The attendees keep the PARTSTAT of the old master, not the answer for
  * one date. The overrides and EXDATEs after the cutoff move to the new
- * series. Their RECURRENCE-ID moves with the new start. When this move
- * does not give the matching date of the new rule, they are dropped. An
- * override that does not move its date moves with the new start too. The overrides get
- * the attendee change and the organizer of the edit. They get the
- * edited title, location, description, video link, visibility and
- * availability where they inherit the old ones. An answer for the
+ * series. Their RECURRENCE-ID moves with the new start. They are dropped
+ * when this move does not give the matching date of the new rule (see
+ * offsetKeepsPositions), or gives a date after its UNTIL. An override
+ * that does not move its date moves with the new start too. The
+ * overrides get the attendee change and the organizer of the edit. They
+ * get the edited title, location, description, video link, visibility
+ * and availability where they inherit the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
  */
 export const splitSeries = (
@@ -200,7 +202,12 @@ export const splitSeries = (
   newMaster: IcsEvent,
   cutoff: Date,
 ): SplitSeries => {
-  const timezone = oldMaster.start.local?.timezone;
+  // The cutoff is a wall-clock time. A series with no TZID (UTC) has no
+  // own timezone, so the cutoff is in the timezone of the edit.
+  const timezone =
+    oldMaster.start.local?.timezone ??
+    newMaster.start.local?.timezone ??
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
   const newStart = newMaster.start.local?.date ?? newMaster.start.date;
   const offset = newStart.getTime() - cutoff.getTime();
   const fromCutoff = (value: IcsDateObject): number =>
@@ -211,10 +218,16 @@ export const splitSeries = (
     cutoff,
     newStart,
   );
-  const movesToNewSeries = (value: IcsDateObject): boolean =>
-    keepsPositions && fromCutoff(value) > 0;
   const shift = (value: IcsDateObject): IcsDateObject =>
     atWallClock(newMaster, new Date(wallClock(value, timezone).getTime() + offset));
+  const until = newMaster.recurrenceRule?.until;
+  const untilWall = until && wallClock(until, timezone);
+  const untilEnd = untilWall && untilWall.getTime() + (until.type === "DATE" ? DAY_MS : 1);
+  /** Tell if a date after the cutoff moves to a date of the new series. */
+  const movesToNewSeries = (value: IcsDateObject): boolean =>
+    keepsPositions &&
+    fromCutoff(value) > 0 &&
+    (untilEnd === undefined || shift(value).date.getTime() < untilEnd);
 
   const exceptionDates = oldMaster.exceptionDates?.filter(movesToNewSeries).map(shift);
   const master: IcsEvent = {
