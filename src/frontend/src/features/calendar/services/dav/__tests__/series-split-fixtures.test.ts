@@ -16,7 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { convertIcsCalendar, type IcsDateObject, type IcsEvent } from "ts-ics";
 import { CalDavService } from "../CalDavService";
-import { splitSeries } from "../helpers/series";
+import { splitSeries, type SplitSeries } from "../helpers/series";
 import { fromWallClock } from "../helpers/timezone";
 import { SPLIT_CASES, type SplitCase } from "./series-split-cases";
 
@@ -55,8 +55,19 @@ const icsValue = (value: IcsDateObject): string => {
   return value.local ? time : `${time}Z`;
 };
 
+/** Give the PUT body that createEvent sends for a new series. */
+const createBody = async ({ master, overrides }: SplitSeries): Promise<string> => {
+  const put = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 201 }));
+  const svc = new CalDavService();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (svc as any)._calendars.set(CAL_URL, { url: CAL_URL });
+  const result = await svc.createEvent({ calendarUrl: CAL_URL, event: master, overrides });
+  expect(result.success).toBe(true);
+  return String(put.mock.calls[0][1]?.body);
+};
+
 /** Give the PUT body of the split of a case. */
-const splitBody = async (c: SplitCase): Promise<string> => {
+const splitBody = (c: SplitCase): Promise<string> => {
   const events = convertIcsCalendar(
     undefined,
     ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//test//EN", ...c.source, "END:VCALENDAR"].join(
@@ -73,31 +84,13 @@ const splitBody = async (c: SplitCase): Promise<string> => {
     start: formDate(c.start, c.timezone),
     end: formDate(c.end, c.timezone),
   } as IcsEvent;
-  const split = splitSeries(events, master, next, wallOf(c.cutoff));
-
-  let body = "";
-  globalThis.fetch = vi.fn(async (_url: string, init?: RequestInit) => {
-    body = String(init?.body ?? "");
-    return { ok: true, status: 201, headers: new Headers(), text: async () => "" };
-  }) as unknown as typeof fetch;
-  const svc = new CalDavService();
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (svc as any)._calendars.set(CAL_URL, { url: CAL_URL });
-  const result = await svc.createEvent({
-    calendarUrl: CAL_URL,
-    event: split.master,
-    overrides: split.overrides,
-  });
-  expect(result.success).toBe(true);
-  return body;
+  return createBody(splitSeries(events, master, next, wallOf(c.cutoff)));
 };
 
 const guestAnswer = (event: IcsEvent) =>
   event.attendees?.find((a) => a.email === "guest@x.test")?.partstat;
 
 describe("series split fixtures", () => {
-  const originalFetch = globalThis.fetch;
-
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
@@ -105,7 +98,7 @@ describe("series split fixtures", () => {
 
   afterEach(() => {
     vi.useRealTimers();
-    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
   });
 
   describe.each(SPLIT_CASES)("$name", (c) => {
