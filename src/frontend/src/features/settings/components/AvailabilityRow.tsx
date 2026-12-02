@@ -55,6 +55,7 @@ export const AvailabilityRow = ({
         <div className="working-hours__row-when">
           <select
             className="working-hours__select"
+            aria-label={t("settings.workingHours.when")}
             value={selectValue}
             onChange={(e) => handleWhenChange(e.target.value)}
           >
@@ -79,6 +80,7 @@ export const AvailabilityRow = ({
           type="time"
           className="working-hours__row-time"
           value={slot.start}
+          aria-label={t("settings.workingHours.start")}
           aria-invalid={isInvalid || undefined}
           onChange={(e) => onChange(slot.id, { start: e.target.value })}
         />
@@ -87,6 +89,7 @@ export const AvailabilityRow = ({
           type="time"
           className="working-hours__row-time"
           value={slot.end}
+          aria-label={t("settings.workingHours.end")}
           aria-invalid={isInvalid || undefined}
           onChange={(e) => onChange(slot.id, { end: e.target.value })}
         />
