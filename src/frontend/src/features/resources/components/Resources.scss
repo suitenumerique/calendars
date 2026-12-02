@@ -9,6 +9,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: var(--c--globals--spacings--xs);
     margin-bottom: var(--c--globals--spacings--base);
 
     h2 {
