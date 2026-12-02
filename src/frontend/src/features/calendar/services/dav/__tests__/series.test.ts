@@ -359,4 +359,32 @@ describe("splitSeries, later dates that a fixed offset cannot place", () => {
     expect(moved.recurrenceId!.value.local?.date).toEqual(wall(24, 10));
     expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([wall(31, 10)]);
   });
+
+  it("moves them when a weekly series on Thursdays moves one week", () => {
+    const thursdays = { frequency: "WEEKLY" as const, byDay: [{ day: "TH" as const }] };
+    const events = withRule(source(), thursdays);
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(events, master, editedOn(events, 24, thursdays), wall(17, 9));
+
+    const answer = result.overrides.find((e) => e.summary === "Weekly (answer)")!;
+    expect(answer.recurrenceId!.value.local?.date).toEqual(new Date(Date.UTC(2027, 0, 14, 10)));
+    expect(result.master.exceptionDates?.map((d) => d.local?.date)).toEqual([
+      new Date(Date.UTC(2027, 0, 7, 10)),
+    ]);
+  });
+
+  it("drops them when a weekly series on Thursdays moves to Friday", () => {
+    const events = withRule(source(), { frequency: "WEEKLY", byDay: [{ day: "TH" }] });
+    const master = events.find((e) => !e.recurrenceId)!;
+
+    const result = splitSeries(
+      events,
+      master,
+      editedOn(events, 18, { frequency: "WEEKLY", byDay: [{ day: "TH" }] }),
+      wall(17, 9),
+    );
+
+    expect(result.master.exceptionDates).toBeUndefined();
+  });
 });

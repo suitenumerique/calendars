@@ -123,11 +123,19 @@ const patternOf = (rule: IcsRecurrenceRule): [string, unknown][] => {
     .sort(([a], [b]) => a.localeCompare(b));
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Give the number of calendar days from `from` to `to`, two wall-clock times. */
+const daysBetween = (from: Date, to: Date): number =>
+  Math.floor(to.getTime() / DAY_MS) - Math.floor(from.getTime() / DAY_MS);
+
 /**
  * Tell if a fixed offset from `from` to `to` maps each date of the old
- * rule to the date at the same position in the new rule. It does when
- * the rules match and the edit keeps the date. It also does for a daily
- * or weekly rule that takes its day from the start.
+ * rule to the date at the same position in the new rule. The rules must
+ * match. Then any rule keeps its positions when the edit keeps the day.
+ * A daily or weekly rule keeps them when the edit moves whole weeks, as
+ * the weekdays stay the same. With no BY parts, the day comes from the
+ * start, so any move keeps them.
  */
 const offsetKeepsPositions = (
   oldRule: IcsRecurrenceRule | undefined,
@@ -138,11 +146,18 @@ const offsetKeepsPositions = (
   if (!oldRule || !newRule) return false;
   const pattern = patternOf(oldRule);
   if (JSON.stringify(pattern) !== JSON.stringify(patternOf(newRule))) return false;
-  if (from.toISOString().slice(0, 10) === to.toISOString().slice(0, 10)) return true;
-  const dayFromStart = pattern.every(([key]) =>
+  const days = daysBetween(from, to);
+  if (days === 0) return true;
+  if (oldRule.frequency !== "DAILY" && oldRule.frequency !== "WEEKLY") return false;
+  const keys = pattern.map(([key]) => key);
+  const dayFromStart = keys.every((key) =>
     ["frequency", "interval", "workweekStart"].includes(key),
   );
-  return dayFromStart && (oldRule.frequency === "DAILY" || oldRule.frequency === "WEEKLY");
+  if (dayFromStart) return true;
+  const weekdaysOnly = keys.every((key) =>
+    ["frequency", "interval", "workweekStart", "byDay"].includes(key),
+  );
+  return weekdaysOnly && days % 7 === 0;
 };
 
 /** Give a date at the wall-clock time, in the format of the start of the master. */
