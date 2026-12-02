@@ -9,8 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/Auth";
 import { addErrorToast, addSuccessToast } from "@/features/ui/components/toaster/Toaster";
 import { getCalendarUrlFromEventUrl } from "../../../services/dav/caldav-helpers";
-import { withPartstatsFrom } from "../../../services/dav/helpers/series-attendees";
-import { splitSeries } from "../../../services/dav/helpers/split-series";
+import { splitSeries, withPartstatsFrom } from "../../../services/dav/helpers/series";
 import { RSVP_BLOCKER_MESSAGE_KEYS, toOccurrenceInstant } from "../utils/rsvp";
 
 import type {

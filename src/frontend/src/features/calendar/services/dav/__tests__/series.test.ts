@@ -2,7 +2,7 @@
  * splitSeries builds the new series of a "this and future" edit.
  */
 import { convertIcsCalendar, type IcsEvent } from "ts-ics";
-import { splitSeries } from "../helpers/split-series";
+import { splitSeries } from "../helpers/series";
 
 // A weekly series at 09:00 in Paris, from 2026-12-03. The guest declines
 // 2026-12-17 only. The date of 2026-12-24 moves to 11:00. The date of

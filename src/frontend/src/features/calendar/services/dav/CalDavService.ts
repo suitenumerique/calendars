@@ -67,7 +67,7 @@ import {
   toSeriesWallClock,
   withPartstat,
 } from "./helpers/rsvp";
-import { withSeriesAttendeeChange } from "./helpers/series-attendees";
+import { withSeriesAttendeeChange } from "./helpers/series";
 import { isKnownTimezone, toWallClock } from "./helpers/timezone";
 import { buildFreeBusyRequestIcs } from "./helpers/freebusy-builder";
 
