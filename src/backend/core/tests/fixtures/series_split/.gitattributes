@@ -1,0 +1,2 @@
+# Keep the bytes of the fixtures: the frontend test compares them as is.
+*.ics -text

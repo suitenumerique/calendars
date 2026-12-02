@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:update": "vitest run --update",
+    "fixtures:series-split": "UPDATE_SERIES_SPLIT_FIXTURES=1 vitest run src/features/calendar/services/dav/__tests__/series-split-fixtures.test.ts",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "routes:generate": "tsr generate",
