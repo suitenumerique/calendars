@@ -67,7 +67,7 @@ import {
   toSeriesWallClock,
   withPartstat,
 } from "./helpers/rsvp";
-import { withSeriesAttendeeChange } from "./helpers/series";
+import { withSeriesChange } from "./helpers/series";
 import { isKnownTimezone, toWallClock } from "./helpers/timezone";
 import { buildFreeBusyRequestIcs } from "./helpers/freebusy-builder";
 
@@ -1092,7 +1092,7 @@ export class CalDavService {
         if (!updatedEvent.recurrenceId) {
           icsCalendar.events = icsCalendar.events.map((e) =>
             e.uid === updatedEvent.uid && e.recurrenceId
-              ? withSeriesAttendeeChange(e, oldEvent, updatedEvent)
+              ? withSeriesChange(e, oldEvent, updatedEvent)
               : e,
           );
         }

@@ -24,7 +24,7 @@ export const withPartstatsFrom = (
  * `newMaster`. Remove the attendees that the new master removes. Add the
  * attendees that the new master adds, except to a cancelled override.
  */
-export const withSeriesAttendeeChange = (
+const withSeriesAttendeeChange = (
   override: IcsEvent,
   oldMaster: IcsEvent,
   newMaster: IcsEvent,
@@ -49,6 +49,34 @@ export const withSeriesAttendeeChange = (
   return { ...override, attendees: attendees.length > 0 ? attendees : undefined };
 };
 
+const DETAILS = ["summary", "location", "description"] as const;
+
+/**
+ * Give the edited details of `newMaster` for each detail that `override`
+ * inherits from `oldMaster`. The override keeps its own details.
+ */
+const inheritedDetails = (
+  override: IcsEvent,
+  oldMaster: IcsEvent,
+  newMaster: IcsEvent,
+): Partial<Pick<IcsEvent, (typeof DETAILS)[number]>> =>
+  Object.fromEntries(
+    DETAILS.filter((key) => override[key] === oldMaster[key]).map((key) => [key, newMaster[key]]),
+  );
+
+/**
+ * Apply to an override the change from `oldMaster` to `newMaster`: the
+ * attendee change, and the details that the override inherits.
+ */
+export const withSeriesChange = (
+  override: IcsEvent,
+  oldMaster: IcsEvent,
+  newMaster: IcsEvent,
+): IcsEvent => ({
+  ...withSeriesAttendeeChange(override, oldMaster, newMaster),
+  ...inheritedDetails(override, oldMaster, newMaster),
+});
+
 /** The VEVENTs of a new series: the master and its overrides. */
 export interface SplitSeries {
   master: IcsEvent;
@@ -64,21 +92,6 @@ const wallClock = (value: IcsDateObject, timezone: string | undefined): Date => 
   if (value.local?.timezone === timezone) return value.local.date;
   return toWallClock(value.date, timezone);
 };
-
-const DETAILS = ["summary", "location", "description"] as const;
-
-/**
- * Give the edited details of `newMaster` for each detail that `override`
- * inherits from `oldMaster`. The override keeps its own details.
- */
-const inheritedDetails = (
-  override: IcsEvent,
-  oldMaster: IcsEvent,
-  newMaster: IcsEvent,
-): Partial<Pick<IcsEvent, (typeof DETAILS)[number]>> =>
-  Object.fromEntries(
-    DETAILS.filter((key) => override[key] === oldMaster[key]).map((key) => [key, newMaster[key]]),
-  );
 
 /** Give a date at the wall-clock time, in the format of the start of the master. */
 const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
@@ -138,10 +151,8 @@ export const splitSeries = (
   const overrides = source.filter((e) => e.uid === oldMaster.uid && e.recurrenceId);
   const moveOverride = (override: IcsEvent): IcsEvent => {
     const recurrenceId = override.recurrenceId!;
-    const event = withSeriesAttendeeChange(override, oldMaster, master);
     const moved = {
-      ...event,
-      ...inheritedDetails(override, oldMaster, newMaster),
+      ...withSeriesChange(override, oldMaster, master),
       uid: master.uid,
       recurrenceId: { ...recurrenceId, value: shift(recurrenceId.value) },
     };

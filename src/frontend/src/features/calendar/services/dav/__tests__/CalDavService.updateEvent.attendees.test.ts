@@ -3,7 +3,8 @@
  *
  * An attendee change of the master also applies to the overrides. Then
  * SabreDAV cancels the whole event for a removed attendee, and invites a
- * new attendee to all the dates.
+ * new attendee to all the dates. An override also gets the edited title,
+ * location and description where it inherits the old ones.
  */
 import type { Mock } from "vitest";
 import { CalDavService } from "../CalDavService";
@@ -33,6 +34,7 @@ const ICS = [
   "DTSTART:20261215T140000Z",
   "DTEND:20261215T150000Z",
   "SUMMARY:Weekly",
+  "LOCATION:Room 2",
   "ORGANIZER:mailto:org@x.test",
   "ATTENDEE;PARTSTAT=ACCEPTED:mailto:a@x.test",
   "ATTENDEE;PARTSTAT=DECLINED:mailto:b@x.test",
@@ -84,5 +86,25 @@ describe("CalDavService.updateEvent, attendees of a series", () => {
     expect(body).not.toContain("a@x.test");
     expect(body.match(/ATTENDEE[^\r\n]*c@x\.test/g)).toHaveLength(2);
     expect(body).toMatch(/PARTSTAT=DECLINED[^\r\n]*b@x\.test/);
+  });
+
+  it("applies the edited details that an override inherits", async () => {
+    const svc = new CalDavService();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (svc as any)._calendars.set(CAL_URL, { url: CAL_URL });
+    const fetched = await svc.fetchEvent(EVENT_URL);
+    const master = fetched.data!.data.events!.find((e) => !e.recurrenceId)!;
+
+    await svc.updateEvent({
+      eventUrl: EVENT_URL,
+      event: { ...master, summary: "Renamed", location: "Room 1" },
+      etag: fetched.data!.etag,
+    });
+
+    const put = fetchMock.mock.calls.find(([, init]) => init?.method === "PUT");
+    const body = put?.[1]?.body as string;
+    expect(body.match(/SUMMARY:Renamed/g)).toHaveLength(2);
+    expect(body).not.toContain("SUMMARY:Weekly");
+    expect(body).toContain("LOCATION:Room 2");
   });
 });
