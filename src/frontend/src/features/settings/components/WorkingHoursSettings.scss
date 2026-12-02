@@ -167,3 +167,21 @@
     animation: spin 1.5s linear infinite;
   }
 }
+
+// On a small screen, the select takes a full line. The column header
+// does not match this layout, so it is hidden.
+@media (max-width: 768px) {
+  .working-hours {
+    &__grid-header {
+      display: none;
+    }
+
+    &__row {
+      grid-template-columns: 1fr 1fr 36px;
+    }
+
+    &__row-when {
+      grid-column: 1 / -1;
+    }
+  }
+}

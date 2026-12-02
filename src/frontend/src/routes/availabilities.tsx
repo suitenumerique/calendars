@@ -5,6 +5,7 @@ import { useAuth } from "@/features/auth/Auth";
 import { CalendarContextProvider } from "@/features/calendar/contexts";
 import { GlobalLayout } from "@/features/layouts/components/global/GlobalLayout";
 import { HeaderIcon, HeaderRight } from "@/features/layouts/components/header/Header";
+import { LeftPanelMobile } from "@/features/layouts/components/left-panel/LeftPanelMobile";
 import { Toaster } from "@/features/ui/components/toaster/Toaster";
 import { WorkingHoursSettings } from "@/features/settings/components/WorkingHoursSettings";
 import { FeatureFlag, useFeatureFlag } from "@/hooks/useFeatureFlag";
@@ -38,6 +39,7 @@ const AvailabilitiesRoute = () => (
       <MainLayout
         enableResize={false}
         hideLeftPanelOnDesktop={true}
+        leftPanelContent={<LeftPanelMobile />}
         icon={<HeaderIcon />}
         rightHeaderContent={<HeaderRight />}
       >

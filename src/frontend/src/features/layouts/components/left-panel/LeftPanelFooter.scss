@@ -1,0 +1,13 @@
+// The footer stays at the bottom of the panel. When the panel content is
+// taller than the screen, it stays visible over the content.
+.left-panel-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--c--globals--spacings--xs);
+  padding: var(--c--globals--spacings--xs) var(--c--globals--spacings--sm);
+  border-top: 1px solid var(--c--contextuals--border--surface--primary);
+  background-color: var(--c--contextuals--background--surface--primary);
+}
