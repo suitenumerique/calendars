@@ -6,6 +6,7 @@ import { GlobalLayout } from "@/features/layouts/components/global/GlobalLayout"
 import { HeaderIcon, HeaderRight } from "@/features/layouts/components/header/Header";
 import { MailboxContextProvider } from "@/features/mailbox/MailboxContext";
 import { CalendarSettings } from "@/features/settings/components/calendars/CalendarSettings";
+import { LeftPanelMobile } from "@/features/layouts/components/left-panel/LeftPanelMobile";
 import { Toaster } from "@/features/ui/components/toaster/Toaster";
 
 const CalendarSettingsPage = () => {
@@ -30,6 +31,7 @@ const CalendarSettingsRoute = () => (
         <MainLayout
           enableResize={false}
           hideLeftPanelOnDesktop={true}
+          leftPanelContent={<LeftPanelMobile />}
           icon={<HeaderIcon />}
           rightHeaderContent={<HeaderRight />}
         >

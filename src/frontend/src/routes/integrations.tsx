@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/features/auth/Auth";
 import { GlobalLayout } from "@/features/layouts/components/global/GlobalLayout";
 import { HeaderIcon, HeaderRight } from "@/features/layouts/components/header/Header";
+import { LeftPanelMobile } from "@/features/layouts/components/left-panel/LeftPanelMobile";
 import { Toaster } from "@/features/ui/components/toaster/Toaster";
 import { ChannelList } from "@/features/integrations/components/ChannelList";
 import { FeatureFlag, useFeatureFlag } from "@/hooks/useFeatureFlag";
@@ -36,6 +37,7 @@ const IntegrationsRoute = () => (
     <MainLayout
       enableResize={false}
       hideLeftPanelOnDesktop={true}
+      leftPanelContent={<LeftPanelMobile />}
       icon={<HeaderIcon />}
       rightHeaderContent={<HeaderRight />}
     >

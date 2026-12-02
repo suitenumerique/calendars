@@ -28,6 +28,9 @@ vi.mock("../../scheduler/EventModal", () => ({
 }));
 vi.mock("../../calendar-list", () => ({ CalendarList: () => null }));
 vi.mock("../MiniCalendar", () => ({ MiniCalendar: () => null }));
+vi.mock("@/features/layouts/components/left-panel/LeftPanelFooter", () => ({
+  LeftPanelFooter: () => null,
+}));
 vi.mock("../../../contexts", () => ({
   useCalendarContext: () => ({
     selectedDate: new Date(),

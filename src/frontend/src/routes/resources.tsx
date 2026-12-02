@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/features/auth/Auth";
 import { GlobalLayout } from "@/features/layouts/components/global/GlobalLayout";
 import { HeaderIcon, HeaderRight } from "@/features/layouts/components/header/Header";
+import { LeftPanelMobile } from "@/features/layouts/components/left-panel/LeftPanelMobile";
 import { Toaster } from "@/features/ui/components/toaster/Toaster";
 import { ResourceList } from "@/features/resources/components/ResourceList";
 import { useResourcePrincipals } from "@/features/resources/api/useResourcePrincipals";
@@ -38,6 +39,7 @@ const ResourcesRoute = () => (
     <MainLayout
       enableResize={false}
       hideLeftPanelOnDesktop={true}
+      leftPanelContent={<LeftPanelMobile />}
       icon={<HeaderIcon />}
       rightHeaderContent={<HeaderRight />}
     >
