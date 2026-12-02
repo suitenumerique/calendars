@@ -159,15 +159,11 @@ const offsetKeepsPositions = (
   const days = daysBetween(from, to);
   if (days === 0) return true;
   if (oldRule.frequency !== "DAILY" && oldRule.frequency !== "WEEKLY") return false;
-  const keys = pattern.map(([key]) => key);
-  const dayFromStart = keys.every((key) =>
-    ["frequency", "interval", "workweekStart"].includes(key),
-  );
-  if (dayFromStart) return true;
-  const weekdaysOnly = keys.every((key) =>
-    ["frequency", "interval", "workweekStart", "byDay"].includes(key),
-  );
-  return weekdaysOnly && days % 7 === 0;
+  const byParts = pattern
+    .map(([key]) => key)
+    .filter((key) => !["frequency", "interval", "workweekStart"].includes(key));
+  if (byParts.length === 0) return true;
+  return days % 7 === 0 && byParts.every((key) => key === "byDay");
 };
 
 /** Give a date at the wall-clock time, in the format of the start of the master. */
@@ -239,7 +235,7 @@ export const splitSeries = (
   const overrides = source.filter((e) => e.uid === oldMaster.uid && e.recurrenceId);
   const moveOverride = (override: IcsEvent): IcsEvent => {
     const recurrenceId = override.recurrenceId!;
-    const moved = {
+    const carried = {
       ...withSeriesChange(override, oldMaster, master),
       // SabreDAV refuses a series whose components have other organizers.
       organizer: master.organizer ?? override.organizer,
@@ -247,19 +243,19 @@ export const splitSeries = (
       recurrenceId: { ...recurrenceId, value: shift(recurrenceId.value) },
     };
     const ownTime = fromCutoff(override.start) !== fromCutoff(recurrenceId.value);
-    if (ownTime) return moved;
+    if (ownTime) return carried;
     const start = shift(override.start);
     // An override with the duration of the old master takes the new one.
     if (durationOf(override, zone) !== durationOf(oldMaster, zone)) {
-      return { ...moved, start, ...(override.end && { end: shift(override.end) }) } as IcsEvent;
+      return { ...carried, start, ...(override.end && { end: shift(override.end) }) } as IcsEvent;
     }
     if (newMaster.duration) {
-      return { ...moved, start, end: undefined, duration: newMaster.duration } as IcsEvent;
+      return { ...carried, start, end: undefined, duration: newMaster.duration } as IcsEvent;
     }
     const newDuration = durationOf(newMaster, newMaster.start.local?.timezone);
-    if (newDuration === undefined) return { ...moved, start } as IcsEvent;
+    if (newDuration === undefined) return { ...carried, start } as IcsEvent;
     const end = atWallClock(newMaster, new Date(start.date.getTime() + newDuration));
-    return { ...moved, start, end, duration: undefined } as IcsEvent;
+    return { ...carried, start, end, duration: undefined } as IcsEvent;
   };
   const moved = overrides.filter((e) => movesToNewSeries(e.recurrenceId!.value)).map(moveOverride);
 
