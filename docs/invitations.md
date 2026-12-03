@@ -128,9 +128,11 @@ by the attendee. The callback flow and the reply email are the same
 as for an iTIP client response. The reply is best effort: a failed
 reply does not roll back the saved RSVP. An unchanged answer normally
 sends no additional reply. `SCHEDULE-FORCE-SEND=REPLY` on the
-`ORGANIZER` forces one. The REPLY covers the master only. A cancelled
-occurrence does not stop it. A cancelled event gets no change and no
-REPLY.
+`ORGANIZER` forces one. The RSVP changes the master. When the event
+has no master, for example one invited occurrence, the RSVP changes
+that occurrence. The REPLY covers only the changed component. A
+cancelled occurrence does not stop the REPLY of the master. A
+cancelled event gets no change and no REPLY.
 
 ### iTIP client response
 

@@ -131,14 +131,14 @@ class TestRSVPDoesNotRestoreEvents:
             content_type="text/calendar" if ics else None,
         )
 
-    def _rsvp(self):
+    def _rsvp(self, answer="accepted"):
         token = TimestampSigner(salt="rsvp").sign_object(
             {
                 "u": self.uid,
                 "e": ATTENDEE,
                 "o": self.organizer.email,
                 "g": str(self.organizer.organization_id),
-                "a": "accepted",
+                "a": answer,
             }
         )
         request = RequestFactory(HTTP_ACCEPT_LANGUAGE="en").post(
@@ -215,6 +215,48 @@ class TestRSVPDoesNotRestoreEvents:
         assert reply["headers"]["X-LS-Recipient"] == f"mailto:{self.organizer.email}"
         [vevent] = icalendar.Calendar.from_ical(reply["body"]).walk("VEVENT")
         assert str(vevent["UID"]) == self.uid
+        assert vevent["ATTENDEE"].params["PARTSTAT"] == "ACCEPTED"
+
+    @pytest.mark.parametrize("answer", ["declined", "tentative"])
+    def test_changed_answer_sends_a_reply(self, callbacks, answer):
+        assert self._caldav("PUT", _ics(self._vevent(self.start))).status_code == 201
+        assert self._rsvp().status_code == 200
+        callbacks["requests"].clear()
+
+        assert self._rsvp(answer).status_code == 200
+
+        assert _state(self._caldav("GET").text) == ("", answer.upper())
+        assert len(callbacks["requests"]) == 1
+        reply = callbacks["requests"][0]
+        assert reply["headers"]["X-LS-Method"] == "REPLY"
+        [vevent] = icalendar.Calendar.from_ical(reply["body"]).walk("VEVENT")
+        assert vevent["ATTENDEE"].params["PARTSTAT"] == answer.upper()
+
+    def test_failed_callback_keeps_the_answer(self, callbacks):
+        assert self._caldav("PUT", _ics(self._vevent(self.start))).status_code == 201
+        callbacks["requests"].clear()
+        callbacks["status"] = 500
+
+        assert self._rsvp().status_code == 200
+
+        assert len(callbacks["requests"]) == 1
+        assert _state(self._caldav("GET").text) == ("", "ACCEPTED")
+
+    def test_occurrence_without_master_sends_its_reply(self, callbacks):
+        """The organizer invited the attendee to one occurrence only."""
+        occurrence = self.start + timedelta(days=1)
+        override = self._vevent(occurrence, f"RECURRENCE-ID:{_fmt(occurrence)}")
+        assert self._caldav("PUT", _ics(override)).status_code == 201
+        callbacks["requests"].clear()
+
+        assert self._rsvp().status_code == 200
+
+        assert _state(self._caldav("GET").text, occurrence) == ("", "ACCEPTED")
+        assert len(callbacks["requests"]) == 1
+        reply = callbacks["requests"][0]
+        assert reply["headers"]["X-LS-Method"] == "REPLY"
+        [vevent] = icalendar.Calendar.from_ical(reply["body"]).walk("VEVENT")
+        assert vevent["RECURRENCE-ID"].dt == occurrence
         assert vevent["ATTENDEE"].params["PARTSTAT"] == "ACCEPTED"
 
     def test_same_answer_sends_no_second_reply(self, callbacks):

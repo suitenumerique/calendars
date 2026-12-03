@@ -557,6 +557,8 @@ class InternalApiPlugin extends ServerPlugin
                     $ical = stream_get_contents($ical);
                 }
                 $calendar = \Sabre\VObject\Reader::read($ical);
+                // Without a master, for example one invited occurrence,
+                // the first VEVENT takes the reply.
                 $event = $calendar->getBaseComponent('VEVENT') ?? $calendar->VEVENT;
                 $organizer = strtolower(preg_replace('/^mailto:/i', '', trim((string) $event?->ORGANIZER)));
                 if ($organizer === $email) {
@@ -624,7 +626,7 @@ class InternalApiPlugin extends ServerPlugin
             return false;
         }
 
-        $this->sendRsvpReply($vcalendar, $oldIcal, $attendeeHref);
+        $this->sendRsvpReply($vcalendar, $oldIcal, $attendeeHref, $this->recurrenceId($vevent));
 
         $response->setStatus(200);
         $response->setHeader('Content-Type', 'application/json');
@@ -642,10 +644,17 @@ class InternalApiPlugin extends ServerPlugin
      * broker makes the messages, and the iMIP plugin forwards them.
      * The broker makes no REPLY for an unchanged PARTSTAT, unless the
      * ORGANIZER has SCHEDULE-FORCE-SEND=REPLY.
+     * $recurrenceId identifies the updated VEVENT. It is null for the
+     * master.
      * Delivery is best effort. A failed reply does not roll back the
      * saved RSVP.
      */
-    private function sendRsvpReply(VObject\Component\VCalendar $calendar, string $oldIcal, string $attendeeHref)
+    private function sendRsvpReply(
+        VObject\Component\VCalendar $calendar,
+        string $oldIcal,
+        string $attendeeHref,
+        ?string $recurrenceId
+    )
     {
         $imipPlugin = $this->server->getPlugin('imip');
         if (!$imipPlugin) {
@@ -655,9 +664,9 @@ class InternalApiPlugin extends ServerPlugin
         try {
             $broker = new VObject\ITip\Broker();
             $messages = $broker->parseEvent(
-                $this->withoutOverrides($calendar),
+                $this->onlyComponent($calendar, $recurrenceId),
                 $attendeeHref,
-                $this->withoutOverrides(VObject\Reader::read($oldIcal))
+                $this->onlyComponent(VObject\Reader::read($oldIcal), $recurrenceId)
             );
             foreach ($messages as $message) {
                 $imipPlugin->schedule($message);
@@ -668,22 +677,41 @@ class InternalApiPlugin extends ServerPlugin
     }
 
     /**
-     * Return a copy of the calendar without the recurrence overrides.
+     * Return a copy of the calendar with one VEVENT only.
      *
-     * A web RSVP changes only the master. The broker keeps one status
-     * for the full event and sets it from each component in turn, so
-     * the order of the components matters. A cancelled override can
-     * suppress the REPLY of the master.
+     * $recurrenceId selects the VEVENT. Null selects the VEVENT without a
+     * RECURRENCE-ID. The copy keeps the other components, for example
+     * VTIMEZONE.
+     *
+     * A web RSVP changes one VEVENT. The broker keeps one status for the
+     * full event and sets it from each component in turn, so the order
+     * of the components matters. A cancelled override can suppress the
+     * REPLY of the master.
      */
-    private function withoutOverrides(VObject\Component\VCalendar $calendar): VObject\Component\VCalendar
-    {
+    private function onlyComponent(
+        VObject\Component\VCalendar $calendar,
+        ?string $recurrenceId
+    ): VObject\Component\VCalendar {
         $copy = clone $calendar;
         foreach ($copy->select('VEVENT') as $vevent) {
-            if (isset($vevent->{'RECURRENCE-ID'})) {
+            if ($this->recurrenceId($vevent) !== $recurrenceId) {
                 $copy->remove($vevent);
             }
         }
         return $copy;
+    }
+
+    /**
+     * Return the RECURRENCE-ID of a VEVENT as a UTC timestamp, or null.
+     */
+    private function recurrenceId(VObject\Component\VEvent $vevent): ?string
+    {
+        if (!isset($vevent->{'RECURRENCE-ID'})) {
+            return null;
+        }
+        return $vevent->{'RECURRENCE-ID'}->getDateTime()
+            ->setTimezone(new \DateTimeZone('UTC'))
+            ->format('Ymd\THis\Z');
     }
 
     /**
