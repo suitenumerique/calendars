@@ -96,9 +96,9 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
     }
   }, [preferredCalendarUrl, defaultCalendarUrl, calendarUrl]);
 
-  // Keep the initialization URL stable to avoid recreating the scheduler.
-  // New events use the explicit default URL, or the current calendar
-  // selection policy, including its fallbacks.
+  // `calendarUrl` keeps its first value, because a change creates the
+  // scheduler again. A new event uses `defaultCalendarUrl` when it is set,
+  // otherwise the current default calendar.
   const newEventCalendarUrl = defaultCalendarUrl || preferredCalendarUrl || "";
 
   // Check scheduling capabilities on mount
