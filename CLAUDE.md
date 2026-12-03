@@ -57,7 +57,7 @@ make test-e2e -- --project chromium --headed     # Run with specific browser
 ## Architecture
 
 ### Backend Structure (`src/backend/`)
-- `calendars/` - Django project configuration, settings, Celery app
+- `calendars/` - Django project configuration, settings
 - `core/` - Main application code:
   - `api/` - DRF viewsets and serializers
   - `models.py` - Database models
@@ -85,7 +85,7 @@ PHP SabreDAV server providing CalDAV protocol support, running against the share
 | **Frontend** | [http://localhost:8930](http://localhost:8930) | Vite Calendar frontend |
 | **Backend API** | [http://localhost:8931](http://localhost:8931) | Django REST API |
 | **CalDAV** | [http://localhost:8932](http://localhost:8932) | SabreDAV CalDAV server |
-| **Redis** | 8934 | Cache and Celery broker |
+| **Redis** | 8934 | Cache and Dramatiq broker |
 | **Keycloak** | [http://localhost:8935](http://localhost:8935) | OIDC identity provider |
 | **PostgreSQL** | 8936 | Database server |
 | **Mailcatcher** | [http://localhost:8937](http://localhost:8937) | Email testing interface |
@@ -94,7 +94,7 @@ PHP SabreDAV server providing CalDAV protocol support, running against the share
 
 ### Backend
 - Django 5 with Django REST Framework
-- Celery with Redis for background tasks
+- Dramatiq with Redis for background tasks
 - pytest for testing (use `bin/pytest` wrapper)
 - Ruff for linting/formatting (100 char line length for pylint compatibility)
 
