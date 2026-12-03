@@ -626,7 +626,7 @@ class InternalApiPlugin extends ServerPlugin
             return false;
         }
 
-        $this->sendRsvpReply($vcalendar, $oldIcal, $attendeeHref, $this->recurrenceId($vevent));
+        $this->sendRsvpReply($vcalendar, $vevent, $oldIcal, $attendeeHref);
 
         $response->setStatus(200);
         $response->setHeader('Content-Type', 'application/json');
@@ -644,16 +644,15 @@ class InternalApiPlugin extends ServerPlugin
      * broker makes the messages, and the iMIP plugin forwards them.
      * The broker makes no REPLY for an unchanged PARTSTAT, unless the
      * ORGANIZER has SCHEDULE-FORCE-SEND=REPLY.
-     * $recurrenceId identifies the updated VEVENT. It is null for the
-     * master.
+     * $vevent is the updated VEVENT of $calendar.
      * Delivery is best effort. A failed reply does not roll back the
      * saved RSVP.
      */
     private function sendRsvpReply(
         VObject\Component\VCalendar $calendar,
+        VObject\Component\VEvent $vevent,
         string $oldIcal,
-        string $attendeeHref,
-        ?string $recurrenceId
+        string $attendeeHref
     ) {
         $imipPlugin = $this->server->getPlugin('imip');
         if (!$imipPlugin) {
@@ -661,6 +660,7 @@ class InternalApiPlugin extends ServerPlugin
         }
 
         try {
+            $recurrenceId = $this->recurrenceId($vevent);
             $broker = new VObject\ITip\Broker();
             $messages = $broker->parseEvent(
                 $this->onlyComponent($calendar, $recurrenceId),
@@ -670,7 +670,7 @@ class InternalApiPlugin extends ServerPlugin
             foreach ($messages as $message) {
                 $imipPlugin->schedule($message);
             }
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             error_log('[InternalApiPlugin] RSVP reply failed: ' . $e->getMessage());
         }
     }
