@@ -654,8 +654,7 @@ class InternalApiPlugin extends ServerPlugin
         string $oldIcal,
         string $attendeeHref,
         ?string $recurrenceId
-    )
-    {
+    ) {
         $imipPlugin = $this->server->getPlugin('imip');
         if (!$imipPlugin) {
             return;
