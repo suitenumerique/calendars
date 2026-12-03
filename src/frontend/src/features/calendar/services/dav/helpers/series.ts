@@ -174,26 +174,43 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
 });
 
 /**
- * Give the rule of the new series. A rule with COUNT ends with UNTIL on
- * the last of the `remaining` dates, moved by `shift`. When the move does
- * not keep the positions, the rule keeps a COUNT of the remaining dates.
- * An UNTIL with a time is in UTC, as RFC 5545 requires with a TZID.
+ * The positions of a rule around a cutoff. A position is a date of the
+ * RRULE alone, before the EXDATEs and the overrides apply. COUNT counts
+ * the positions.
  */
-const boundedRule = (
-  newMaster: IcsEvent,
-  remaining: IcsDateObject[] | undefined,
-  keepsPositions: boolean,
-  shift: (value: IcsDateObject) => IcsDateObject,
-): IcsRecurrenceRule | undefined => {
-  const rule = newMaster.recurrenceRule;
-  if (!rule?.count || !remaining?.length) return rule;
-  if (!keepsPositions) return { ...rule, count: remaining.length };
+export type RecurrencePositions = {
+  /** The number of positions before the cutoff. */
+  before: number;
+  /** The number of positions from the cutoff that an EXDATE removes and no override shows. */
+  excludedFrom: number;
+};
 
-  const last = remaining.reduce((a, b) => (b.date > a.date ? b : a));
-  const end = shift(last);
-  const timezone = end.local?.timezone;
-  const date = end.type === "DATE" || !timezone ? end.date : fromWallClock(end.date, timezone);
-  return { ...rule, count: undefined, until: { type: end.type, date } };
+/**
+ * Give the rule of the new series. A rule with COUNT keeps the positions
+ * from the cutoff. When the exceptions do not move to the new series,
+ * the excluded positions go too. So the user sees the same dates.
+ */
+const countedRule = (
+  rule: IcsRecurrenceRule | undefined,
+  positions: RecurrencePositions | undefined,
+  keepsPositions: boolean,
+): IcsRecurrenceRule | undefined => {
+  if (!rule?.count || !positions) return rule;
+  const excluded = keepsPositions ? 0 : positions.excludedFrom;
+  return { ...rule, count: rule.count - positions.before - excluded };
+};
+
+/**
+ * Give the instant of the cutoff of splitSeries. An all-day cutoff stays
+ * a date at midnight UTC.
+ */
+export const cutoffInstant = (oldMaster: IcsEvent, newMaster: IcsEvent, cutoff: Date): Date => {
+  if (oldMaster.start.type === "DATE") return cutoff;
+  const zone =
+    oldMaster.start.local?.timezone ??
+    newMaster.start.local?.timezone ??
+    Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return fromWallClock(cutoff, zone);
 };
 
 /**
@@ -215,26 +232,21 @@ const boundedRule = (
  * and availability where they inherit the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
  *
- * A rule with COUNT needs `occurrences`, the instants of the dates of the
- * old series as the server expands them. The new series ends on the last
- * of these dates, moved with the new start. When the move does not keep
- * the positions, the new series gets a COUNT of the dates from the
- * cutoff instead. So the user sees the same number of dates.
+ * A rule with COUNT needs the `positions` of the old rule around the
+ * cutoff. The new series keeps the COUNT of the positions from the
+ * cutoff (see countedRule).
  */
 export const splitSeries = (
   source: IcsEvent[],
   oldMaster: IcsEvent,
   newMaster: IcsEvent,
   cutoff: Date,
-  occurrences?: Date[],
+  positions?: RecurrencePositions,
 ): SplitSeries => {
   // `zone` is the timezone of the old dates. With no TZID, they are in
   // UTC, and the cutoff (in the timezone of the edit) moves to UTC too.
   const zone = oldMaster.start.local?.timezone;
-  const editZone =
-    newMaster.start.local?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const allDay = oldMaster.start.type === "DATE";
-  const cutoffInZone = zone || allDay ? cutoff : fromWallClock(cutoff, editZone);
+  const cutoffInZone = zone ? cutoff : cutoffInstant(oldMaster, newMaster, cutoff);
   const newStart = newMaster.start.local?.date ?? newMaster.start.date;
   const fromCutoff = (value: IcsDateObject): number =>
     wallClock(value, zone).getTime() - cutoffInZone.getTime();
@@ -246,14 +258,7 @@ export const splitSeries = (
   );
   const shift = (value: IcsDateObject): IcsDateObject =>
     atWallClock(newMaster, new Date(newStart.getTime() + fromCutoff(value)));
-  const recurrenceRule = boundedRule(
-    newMaster,
-    occurrences
-      ?.map((date): IcsDateObject => ({ date, type: oldMaster.start.type }))
-      .filter((value) => fromCutoff(value) >= 0),
-    keepsPositions,
-    shift,
-  );
+  const recurrenceRule = countedRule(newMaster.recurrenceRule, positions, keepsPositions);
   const until = recurrenceRule?.until;
   const untilWall = until && wallClock(until, newMaster.start.local?.timezone);
   const untilEnd = untilWall && untilWall.getTime() + (until.type === "DATE" ? DAY_MS : 1);

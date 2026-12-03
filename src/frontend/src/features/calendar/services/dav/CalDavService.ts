@@ -15,7 +15,7 @@ import {
   type IcsDateObject,
   type IcsEvent,
 } from "ts-ics";
-import { davRequest } from "@/features/calendar/utils/DavClient";
+import { davRequest, safeParseXml } from "@/features/calendar/utils/DavClient";
 import type {
   CalDavCredentials,
   CalDavAccount,
@@ -45,6 +45,8 @@ import {
   buildCalendarQueryXml,
   escapeXml,
   CALENDAR_PROPS,
+  LS_NS,
+  XML_NS,
   NS,
   parseCalendarComponents,
   parseInviteSharees,
@@ -67,7 +69,7 @@ import {
   toSeriesWallClock,
   withPartstat,
 } from "./helpers/rsvp";
-import { withSeriesChange } from "./helpers/series";
+import { withSeriesChange, type RecurrencePositions } from "./helpers/series";
 import { isKnownTimezone, toWallClock } from "./helpers/timezone";
 import { buildFreeBusyRequestIcs } from "./helpers/freebusy-builder";
 
@@ -951,6 +953,39 @@ export class CalDavService {
         .filter((e) => e.uid === uid)
         .map((e) => e.recurrenceId?.value.date ?? e.start.date);
     }, "Failed to expand event");
+  }
+
+  /**
+   * Count the positions of the rule of an event around a cutoff, with the
+   * LS:recurrence-positions REPORT. The cutoff is a UTC time, or a date
+   * for an all-day event.
+   */
+  async fetchRecurrencePositions(
+    eventUrl: string,
+    cutoff: IcsDateObject,
+  ): Promise<CalDavResponse<RecurrencePositions>> {
+    return asResult(async () => {
+      const iso = cutoff.date.toISOString().replace(/[-:]/g, "");
+      const value = cutoff.type === "DATE" ? iso.slice(0, 8) : `${iso.slice(0, 15)}Z`;
+      const result = await davRequest({
+        url: eventUrl,
+        method: "REPORT",
+        body: `<?xml version="1.0" encoding="utf-8"?>
+<LS:recurrence-positions ${XML_NS.LS}><LS:cutoff>${value}</LS:cutoff></LS:recurrence-positions>`,
+        depth: "0",
+      });
+      const doc = result.success ? safeParseXml(result.body ?? "") : undefined;
+      const count = (name: string): number => {
+        const text = doc?.getElementsByTagNameNS(LS_NS, name)[0]?.textContent ?? "";
+        return /^\d+$/.test(text) ? Number(text) : NaN;
+      };
+      const before = count("before");
+      const excludedFrom = count("excluded-from");
+      if (Number.isNaN(before) || Number.isNaN(excludedFrom)) {
+        throw davFailure(result, "Failed to count the positions");
+      }
+      return { before, excludedFrom };
+    }, "Failed to count the positions");
   }
 
   async fetchEvent(eventUrl: string): Promise<CalDavResponse<CalDavEvent>> {

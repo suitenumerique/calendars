@@ -27,8 +27,8 @@ export type SplitCase = {
   end: IcsValue;
   /** The timezone of the edit. None for an all-day series. */
   timezone?: string;
-  /** For a rule with COUNT: the dates of the old series as SabreDAV expands them, in UTC. */
-  occurrences?: IcsValue[];
+  /** For a rule with COUNT: the positions that the LS:recurrence-positions REPORT gives. */
+  positions?: { before: number; excludedFrom: number };
   expected: {
     edited?: IcsValue;
     moved?: IcsValue;
@@ -276,16 +276,7 @@ export const SPLIT_CASES: SplitCase[] = [
     cutoff: "20261217T090000",
     start: "20261217T100000",
     end: "20261217T110000",
-    // 20261231 has an EXDATE.
-    occurrences: [
-      "20261203T080000Z",
-      "20261210T080000Z",
-      "20261217T080000Z",
-      "20261224T080000Z",
-      "20270107T080000Z",
-      "20270114T080000Z",
-      "20270121T080000Z",
-    ],
+    positions: { before: 2, excludedFrom: 1 },
     expected: {
       edited: "20261217T100000",
       moved: "20261224T100000",
@@ -313,18 +304,7 @@ export const SPLIT_CASES: SplitCase[] = [
     cutoff: "20260531T090000",
     start: "20260531T100000",
     end: "20260531T110000",
-    occurrences: [
-      "20260131T080000Z",
-      "20260531T070000Z",
-      "20260731T070000Z",
-      "20260831T070000Z",
-      "20261231T080000Z",
-      "20270131T080000Z",
-      "20270331T070000Z",
-      "20270531T070000Z",
-      "20270731T070000Z",
-      "20270831T070000Z",
-    ],
+    positions: { before: 2, excludedFrom: 1 },
     expected: {
       edited: "20260531T100000",
       moved: "20260731T100000",
@@ -350,15 +330,9 @@ export const SPLIT_CASES: SplitCase[] = [
     cutoff: "20260228T090000",
     start: "20260301T090000",
     end: "20260301T100000",
-    occurrences: [
-      "20260128T080000Z",
-      "20260228T080000Z",
-      "20260428T070000Z",
-      "20260528T070000Z",
-      "20260628T070000Z",
-    ],
-    // The positions change, so the new series keeps the 4 dates from the
-    // cutoff as a COUNT.
+    positions: { before: 1, excludedFrom: 1 },
+    // The positions change, so the EXDATE does not move to the new series.
+    // The new series keeps the 4 dates that the user sees from the cutoff.
     expected: { edited: "20260301T090000", exdates: [] },
   },
   {
@@ -378,15 +352,7 @@ export const SPLIT_CASES: SplitCase[] = [
     cutoff: "20260319T100000",
     start: "20260319T100000",
     end: "20260319T110000",
-    occurrences: [
-      "20260305T090000Z",
-      "20260312T090000Z",
-      "20260319T090000Z",
-      "20260326T090000Z",
-      "20260409T090000Z",
-      "20260416T090000Z",
-      "20260423T090000Z",
-    ],
+    positions: { before: 2, excludedFrom: 1 },
     expected: {
       edited: "20260319T100000",
       moved: "20260409T100000",
@@ -410,12 +376,65 @@ export const SPLIT_CASES: SplitCase[] = [
     cutoff: "20261217",
     start: "20261218",
     end: "20261219",
-    occurrences: ["20261203", "20261210", "20261217", "20261224", "20270107"],
+    positions: { before: 2, excludedFrom: 1 },
     expected: {
       edited: "20261218",
       moved: "20261225",
       answer: "20270108",
       exdates: ["20270101"],
+    },
+  },
+  {
+    name: "count-long-monthly",
+    // The 101st date of a monthly rule on the 31st, with the highest
+    // COUNT that the server accepts.
+    source: series({
+      start: "20260131T090000Z",
+      end: "20260131T100000Z",
+      rrule: "RRULE:FREQ=MONTHLY;COUNT=600",
+      edited: "20400531T090000Z",
+      editedEnd: "20400531T100000Z",
+      exdate: "20400831T090000Z",
+      moved: { id: "20400731T090000Z", start: "20400731T140000Z", end: "20400731T150000Z" },
+      answer: "20401031T090000Z",
+      answerEnd: "20401031T100000Z",
+    }),
+    timezone: "Europe/Paris",
+    cutoff: "20400531T110000",
+    start: "20400531T120000",
+    end: "20400531T130000",
+    positions: { before: 100, excludedFrom: 1 },
+    expected: {
+      edited: "20400531T120000",
+      moved: "20400731T120000",
+      answer: "20401031T120000",
+      exdates: ["20400831T120000"],
+    },
+  },
+  {
+    name: "count-far-yearly",
+    // The rule ends after 2400.
+    source: series({
+      start: "20260101T090000Z",
+      end: "20260101T100000Z",
+      rrule: "RRULE:FREQ=YEARLY;INTERVAL=4;COUNT=100",
+      edited: "20300101T090000Z",
+      editedEnd: "20300101T100000Z",
+      exdate: "20380101T090000Z",
+      moved: { id: "20340101T090000Z", start: "20340101T140000Z", end: "20340101T150000Z" },
+      answer: "20420101T090000Z",
+      answerEnd: "20420101T100000Z",
+    }),
+    timezone: "Europe/Paris",
+    cutoff: "20300101T100000",
+    start: "20300101T110000",
+    end: "20300101T120000",
+    positions: { before: 1, excludedFrom: 1 },
+    expected: {
+      edited: "20300101T110000",
+      moved: "20340101T110000",
+      answer: "20420101T110000",
+      exdates: ["20380101T110000"],
     },
   },
 ];
