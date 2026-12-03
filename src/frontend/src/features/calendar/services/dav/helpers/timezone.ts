@@ -128,11 +128,19 @@ export const toWallClock = (date: Date, timezone: string): Date => {
  * `timezone`. In a DST gap, the result is the instant after the gap.
  */
 export const fromWallClock = (wall: Date, timezone: string): Date => {
-  let utc = wall.getTime();
+  // toWallClock drops milliseconds. Thus, the search uses whole seconds
+  // and adds the milliseconds back at the end.
+  const ms = wall.getUTCMilliseconds();
+  const target = wall.getTime() - ms;
+  const offsetAt = (utc: number) => toWallClock(new Date(utc), timezone).getTime() - utc;
+  const first = target - offsetAt(target);
   // The offset at the first guess can differ near a DST change. A second
-  // pass uses the offset at the corrected instant.
-  for (let pass = 0; pass < 2; pass++) {
-    utc = wall.getTime() - (toWallClock(new Date(utc), timezone).getTime() - utc);
+  // guess uses the offset at the first one.
+  const second = target - offsetAt(first);
+  if (toWallClock(new Date(second), timezone).getTime() === target) {
+    return new Date(second + ms);
   }
-  return new Date(utc);
+  // In a DST gap, no instant has this wall-clock time. The two guesses
+  // fall on each side of the gap.
+  return new Date(Math.max(first, second) + ms);
 };
