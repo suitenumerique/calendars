@@ -174,6 +174,29 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
 });
 
 /**
+ * Give the rule of the new series. A rule with COUNT ends with UNTIL on
+ * the last of the `remaining` dates, moved by `shift`. When the move does
+ * not keep the positions, the rule keeps a COUNT of the remaining dates.
+ * An UNTIL with a time is in UTC, as RFC 5545 requires with a TZID.
+ */
+const boundedRule = (
+  newMaster: IcsEvent,
+  remaining: IcsDateObject[] | undefined,
+  keepsPositions: boolean,
+  shift: (value: IcsDateObject) => IcsDateObject,
+): IcsRecurrenceRule | undefined => {
+  const rule = newMaster.recurrenceRule;
+  if (!rule?.count || !remaining?.length) return rule;
+  if (!keepsPositions) return { ...rule, count: remaining.length };
+
+  const last = remaining.reduce((a, b) => (b.date > a.date ? b : a));
+  const end = shift(last);
+  const timezone = end.local?.timezone;
+  const date = end.type === "DATE" || !timezone ? end.date : fromWallClock(end.date, timezone);
+  return { ...rule, count: undefined, until: { type: end.type, date } };
+};
+
+/**
  * Build the new series of a "this and future" edit.
  *
  * `newMaster` is the edited occurrence, with the UID and the RRULE of the
@@ -191,12 +214,19 @@ const atWallClock = (master: IcsEvent, wall: Date): IcsDateObject => ({
  * get the edited title, location, description, video link, visibility
  * and availability where they inherit the old ones. An answer for the
  * edited occurrence stays on the first date of the new series.
+ *
+ * A rule with COUNT needs `occurrences`, the instants of the dates of the
+ * old series as the server expands them. The new series ends on the last
+ * of these dates, moved with the new start. When the move does not keep
+ * the positions, the new series gets a COUNT of the dates from the
+ * cutoff instead. So the user sees the same number of dates.
  */
 export const splitSeries = (
   source: IcsEvent[],
   oldMaster: IcsEvent,
   newMaster: IcsEvent,
   cutoff: Date,
+  occurrences?: Date[],
 ): SplitSeries => {
   // `zone` is the timezone of the old dates. With no TZID, they are in
   // UTC, and the cutoff (in the timezone of the edit) moves to UTC too.
@@ -216,7 +246,15 @@ export const splitSeries = (
   );
   const shift = (value: IcsDateObject): IcsDateObject =>
     atWallClock(newMaster, new Date(newStart.getTime() + fromCutoff(value)));
-  const until = newMaster.recurrenceRule?.until;
+  const recurrenceRule = boundedRule(
+    newMaster,
+    occurrences
+      ?.map((date): IcsDateObject => ({ date, type: oldMaster.start.type }))
+      .filter((value) => fromCutoff(value) >= 0),
+    keepsPositions,
+    shift,
+  );
+  const until = recurrenceRule?.until;
   const untilWall = until && wallClock(until, newMaster.start.local?.timezone);
   const untilEnd = untilWall && untilWall.getTime() + (until.type === "DATE" ? DAY_MS : 1);
   /** Tell if a date after the cutoff moves to a date of the new series. */
@@ -228,6 +266,7 @@ export const splitSeries = (
   const exceptionDates = oldMaster.exceptionDates?.filter(movesToNewSeries).map(shift);
   const master: IcsEvent = {
     ...newMaster,
+    recurrenceRule,
     attendees: withPartstatsFrom(newMaster.attendees, oldMaster),
     exceptionDates: exceptionDates?.length ? exceptionDates : undefined,
   };
