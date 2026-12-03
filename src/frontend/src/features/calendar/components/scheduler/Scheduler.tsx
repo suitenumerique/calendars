@@ -87,13 +87,19 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
   const currentDateRef = useRef<Date>(currentDate);
   currentDateRef.current = currentDate;
 
+  const preferredCalendarUrl = getDefaultCalendar(orderedCalendars, visibleCalendarUrls)?.url;
+
   // Initialize calendar URL from context
   useEffect(() => {
-    const defaultCalendar = getDefaultCalendar(orderedCalendars);
-    if (defaultCalendar && !calendarUrl) {
-      setCalendarUrl(defaultCalendarUrl || defaultCalendar.url);
+    if (preferredCalendarUrl && !calendarUrl) {
+      setCalendarUrl(defaultCalendarUrl || preferredCalendarUrl);
     }
-  }, [orderedCalendars, defaultCalendarUrl, calendarUrl]);
+  }, [preferredCalendarUrl, defaultCalendarUrl, calendarUrl]);
+
+  // A new event goes to the default calendar. This changes when the user
+  // shows or hides a calendar. Do not use `calendarUrl` here: it keeps its
+  // first value, because a change rebuilds the calendar grid.
+  const newEventCalendarUrl = defaultCalendarUrl || preferredCalendarUrl || "";
 
   // Check scheduling capabilities on mount
   useSchedulingCapabilitiesCheck(isConnected, caldavService);
@@ -116,7 +122,7 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
     adapter,
     caldavService,
     calendarRef,
-    calendarUrl,
+    calendarUrl: newEventCalendarUrl,
     modalState,
     setModalState,
   });
@@ -275,8 +281,6 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
     const endDate = new Date(startDate);
     endDate.setHours(startDate.getHours() + 1);
 
-    const defaultUrl = calendarUrl || getDefaultCalendar(orderedCalendars)?.url || "";
-
     setModalState({
       isOpen: true,
       mode: "create",
@@ -286,9 +290,9 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
         start: { date: startDate, type: "DATE-TIME" },
         end: { date: endDate, type: "DATE-TIME" },
       },
-      calendarUrl: defaultUrl,
+      calendarUrl: newEventCalendarUrl,
     });
-  }, [currentDate, calendarUrl, orderedCalendars]);
+  }, [currentDate, newEventCalendarUrl]);
 
   // Mobile list view event click
   const handleMobileEventClick = useCallback(
