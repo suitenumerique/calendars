@@ -122,3 +122,17 @@ export const toWallClock = (date: Date, timezone: string): Date => {
   const c = shared.getDateComponents(date, timezone);
   return new Date(Date.UTC(c.year, c.month - 1, c.day, c.hours, c.minutes, c.seconds));
 };
+
+/**
+ * Give the instant that has the wall-clock time `wall` ("fake UTC") in
+ * `timezone`. In a DST gap, the result is the instant after the gap.
+ */
+export const fromWallClock = (wall: Date, timezone: string): Date => {
+  let utc = wall.getTime();
+  // The offset at the first guess can differ near a DST change. A second
+  // pass uses the offset at the corrected instant.
+  for (let pass = 0; pass < 2; pass++) {
+    utc = wall.getTime() - (toWallClock(new Date(utc), timezone).getTime() - utc);
+  }
+  return new Date(utc);
+};

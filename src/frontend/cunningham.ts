@@ -61,31 +61,22 @@ const themesImages = {
   },
 };
 
-const themesGaufre = {
-  anct: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl:
-      "https://operateurs.suite.anct.gouv.fr/api/v1.0/lagaufre/services/?operator=9f5624fc-ef99-4d10-ae3f-403a81eb16ef&siret=21870030000013",
-  },
-  dark: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl: "https://lasuite.numerique.gouv.fr/api/services",
-  },
-  default: {
-    widgetPath: "https://static.suite.anct.gouv.fr/widgets/lagaufre.js",
-    apiUrl: "https://lasuite.numerique.gouv.fr/api/services",
+type Brand = keyof typeof themesImages;
+
+/** Give the brand of the images for a theme. */
+const brandOf = (theme: string): Brand => {
+  if (theme.startsWith("anct")) return "anct";
+  return theme.endsWith("dark") ? "dark" : "default";
+};
+
+const datagridComponents = {
+  datagrid: {
+    "body--background-color-hover": "ref(contextuals.background.semantic.contextual.primary)",
   },
 };
 
-const getComponents = (theme: keyof typeof themesImages) => {
+const getBrandComponents = (theme: Brand) => {
   return {
-    datagrid: {
-      "body--background-color-hover": "ref(contextuals.background.semantic.contextual.primary)",
-    },
-    gaufre: {
-      widgetPath: `'${themesGaufre[theme].widgetPath}'`,
-      apiUrl: `'${themesGaufre[theme].apiUrl}'`,
-    },
     favicon: {
       src: `'${themesImages[theme].favicon}'`,
     },
@@ -100,6 +91,12 @@ const getComponents = (theme: keyof typeof themesImages) => {
 
 const defaultConfig = deepMerge(cunninghamConfig, {
   themes: {
+    ...Object.fromEntries(
+      Object.keys(cunninghamConfig.themes).map((theme) => [
+        theme,
+        { components: getBrandComponents(brandOf(theme)) },
+      ]),
+    ),
     anct: {
       globals: {
         colors: {
@@ -393,16 +390,16 @@ const defaultConfig = deepMerge(cunninghamConfig, {
           "pink-950": "#1C0E10",
         },
       },
-      components: getComponents("anct"),
+      components: { ...datagridComponents, ...getBrandComponents("anct") },
     },
     dark: {
       // ui-components declares themes.default as `unknown` in its d.ts;
       // the runtime shape carries the globals we re-use for dark mode.
       globals: (cunninghamConfig.themes.default as { globals: object }).globals,
-      components: getComponents("dark"),
+      components: { ...datagridComponents, ...getBrandComponents("dark") },
     },
     default: {
-      components: getComponents("default"),
+      components: { ...datagridComponents, ...getBrandComponents("default") },
     },
   },
 });

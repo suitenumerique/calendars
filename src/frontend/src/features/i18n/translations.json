@@ -41,12 +41,18 @@
       "login": "Login",
       "my_account": "My Account",
       "settings": {
+        "colorScheme": {
+          "label": "Theme",
+          "system": "System",
+          "light": "Light",
+          "dark": "Dark"
+        },
         "label": "Settings",
         "calendars": {
           "title": "Calendars",
           "description": "Edit your calendars and choose the ones you see. Hidden calendars do not appear in the calendar view or in your other calendar apps, and send no reminders. You keep your access.",
           "noCalendar": "You have no calendar.",
-          "mobileLink": "Calendar settings",
+          "link": "Calendar settings",
           "hideTooltip": "Hide this calendar here and in your other calendar apps",
           "showTooltip": "Show this calendar again"
         },
@@ -809,12 +815,18 @@
       "login": "Connexion",
       "my_account": "Mon Compte",
       "settings": {
+        "colorScheme": {
+          "label": "Thème",
+          "system": "Système",
+          "light": "Clair",
+          "dark": "Sombre"
+        },
         "label": "Paramètres",
         "calendars": {
           "title": "Calendriers",
           "description": "Modifiez vos calendriers et choisissez ceux que vous voyez. Les calendriers masqués n'apparaissent ni dans la vue calendrier ni dans vos autres applications d'agenda, et n'envoient pas de rappels. Vous gardez votre accès.",
           "noCalendar": "Vous n'avez aucun calendrier.",
-          "mobileLink": "Paramètres des calendriers",
+          "link": "Paramètres des calendriers",
           "hideTooltip": "Masquer ce calendrier ici et dans vos autres applications d'agenda",
           "showTooltip": "Afficher à nouveau ce calendrier"
         },
@@ -1834,19 +1846,25 @@
         "success": "Gekopieërd naar klembord",
         "error": "Kopiëren naar klembord mislukt"
       },
-      "app_title": "Calendars",
+      "app_title": "Kalenders",
       "app_description": "Kalenderbeheer",
       "welcome": "Welkom",
       "logout": "Uitloggen",
       "login": "Inloggen",
       "my_account": "Mijn account",
       "settings": {
+        "colorScheme": {
+          "label": "Thema",
+          "system": "Systeem",
+          "light": "Licht",
+          "dark": "Donker"
+        },
         "label": "Instellingen",
         "calendars": {
           "title": "Kalenders",
           "description": "Bewerk je kalenders en kies welke je ziet. Verborgen kalenders verschijnen niet in de kalenderweergave of in je andere agenda-apps en sturen geen herinneringen. Je behoudt je toegang.",
           "noCalendar": "Je hebt geen kalender.",
-          "mobileLink": "Kalenderinstellingen",
+          "link": "Kalenderinstellingen",
           "hideTooltip": "Deze kalender hier en in je andere agenda-apps verbergen",
           "showTooltip": "Deze kalender weer tonen"
         },

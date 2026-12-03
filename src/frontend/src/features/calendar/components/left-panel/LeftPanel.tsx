@@ -16,6 +16,7 @@ import { useCalendarContext } from "../../contexts";
 import { useLeftPanel } from "@/features/layouts/contexts/LeftPanelContext";
 import { Building, Clock, Plus, Puzzle, Settings } from "@gouvfr-lasuite/ui-components/icons";
 import { getDefaultCalendar } from "@/features/calendar/utils/calendar-order";
+import { LeftPanelFooter } from "@/features/layouts/components/left-panel/LeftPanelFooter";
 const BROWSER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
@@ -127,7 +128,7 @@ export const LeftPanel = () => {
   // repeats its links, so that these users can get to the same pages.
   const mobileNavItems = [
     {
-      label: t("settings.calendars.mobileLink"),
+      label: t("settings.calendars.link"),
       icon: <Settings />,
       to: "/settings/calendars" as const,
     },
@@ -194,6 +195,7 @@ export const LeftPanel = () => {
                 </button>
               ))}
             </nav>
+            <LeftPanelFooter />
           </>
         )}
       </div>

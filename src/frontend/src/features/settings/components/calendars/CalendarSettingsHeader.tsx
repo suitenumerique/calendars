@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@gouvfr-lasuite/ui-components";
 import { ArrowLeft } from "@gouvfr-lasuite/ui-components/icons";
-import { useNavigate } from "@tanstack/react-router";
+import { useBackFromSettings } from "@/features/layouts/hooks/useBackFromSettings";
 
 export const CalendarSettingsHeader = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const goBack = useBackFromSettings();
 
   return (
     <div className="calendar-settings__header">
@@ -13,7 +13,7 @@ export const CalendarSettingsHeader = () => {
         color="neutral"
         size="small"
         icon={<ArrowLeft />}
-        onClick={() => void navigate({ to: "/" })}
+        onClick={goBack}
         aria-label={t("app_title")}
       />
       <h2>{t("settings.calendars.title")}</h2>
