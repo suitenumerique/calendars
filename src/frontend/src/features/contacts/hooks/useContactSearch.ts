@@ -1,22 +1,9 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchAPI } from "@/features/api/fetchApi";
-
-export interface UserSearchResult {
-  id: string;
-  email: string;
-  full_name: string;
-}
-
-interface PaginatedResponse {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: UserSearchResult[];
-}
+import type { ContactSuggestion } from "../types";
 
 const DEBOUNCE_MS = 300;
-const MIN_QUERY_LENGTH = 3;
 
 function useDebouncedValue(value: string, delay: number): string {
   const [debounced, setDebounced] = useState(value);
@@ -27,18 +14,21 @@ function useDebouncedValue(value: string, delay: number): string {
   return debounced;
 }
 
-export const useUserSearch = (query: string) => {
+/**
+ * Search the people and groups to invite.
+ * The server sets the minimum length of the query, and answers nothing below it.
+ */
+export const useContactSearch = (query: string) => {
   const debouncedQuery = useDebouncedValue(query.trim(), DEBOUNCE_MS);
 
   return useQuery({
-    queryKey: ["users", "search", debouncedQuery],
+    queryKey: ["contacts", "search", debouncedQuery],
     queryFn: async () => {
-      const response = await fetchAPI("users/", {
+      const response = await fetchAPI("contacts/", {
         params: { q: debouncedQuery },
       });
-      const data = (await response.json()) as PaginatedResponse;
-      return data.results;
+      return (await response.json()) as ContactSuggestion[];
     },
-    enabled: debouncedQuery.length >= MIN_QUERY_LENGTH,
+    enabled: debouncedQuery !== "",
   });
 };

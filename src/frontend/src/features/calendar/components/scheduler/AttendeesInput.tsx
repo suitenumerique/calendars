@@ -9,7 +9,10 @@ import {
 } from "react";
 import { Input, Badge } from "@gouvfr-lasuite/ui-components";
 import { useTranslation } from "react-i18next";
-import { useUserSearch, type UserSearchResult } from "@/features/users/hooks/useUserSearch";
+import { fetchGroupMembers } from "@/features/contacts/api/fetchGroupMembers";
+import { useContactSearch } from "@/features/contacts/hooks/useContactSearch";
+import type { ContactSuggestion, GroupSuggestion } from "@/features/contacts/types";
+import { AttendeeSuggestions } from "./AttendeeSuggestions";
 import {
   filterSuggestions,
   isValidEmail,
@@ -32,6 +35,9 @@ interface AttendeesInputProps {
   onPendingInvalidChange?: (invalid: boolean) => void;
 }
 
+// A shorter query that finds nothing does not show the "no results" row.
+const MIN_NO_RESULTS_LENGTH = 3;
+
 export function AttendeesInput({
   attendees,
   onChange,
@@ -50,16 +56,20 @@ export function AttendeesInput({
   // A list of addresses is not a search query.
   const isList =
     /[,;<>]/.test(inputValue) || (inputValue.includes("@") && /\s/.test(inputValue.trim()));
-  const { data: searchResults, isLoading: isSearching } = useUserSearch(isList ? "" : inputValue);
+  const { data: searchResults, isLoading: isSearching } = useContactSearch(
+    isList ? "" : inputValue,
+  );
 
   // Filter out already-added attendees and the organizer
   const suggestions = filterSuggestions(searchResults ?? [], attendees, organizerEmail);
 
-  // Show suggestions when we have results or are searching with enough chars
   const trimmedInput = inputValue.trim();
-  const shouldShowDropdown = showSuggestions && !isList && trimmedInput.length >= 3 && !isSearching;
+  const shouldShowDropdown = showSuggestions && !isList && trimmedInput !== "" && !isSearching;
   const hasNoResults =
-    shouldShowDropdown && suggestions.length === 0 && searchResults !== undefined;
+    shouldShowDropdown &&
+    trimmedInput.length >= MIN_NO_RESULTS_LENGTH &&
+    suggestions.length === 0 &&
+    searchResults !== undefined;
 
   const pendingCount = useMemo(() => {
     if (trimmedInput === "") return 0;
@@ -87,20 +97,22 @@ export function AttendeesInput({
     return () => onPendingInvalidChange?.(false);
   }, [trimmedInput, onPendingInvalidChange]);
 
-  const addAttendees = useCallback(
-    (text: string, fullName?: string) => {
-      const parsed = parseAttendeeList(text);
+  // The members of a group come after a request. The user can change the
+  // attendees during that time, so the request must not keep an old list.
+  const latestAttendees = useRef(attendees);
+  useEffect(() => {
+    latestAttendees.current = attendees;
+  }, [attendees]);
 
-      if (parsed.attendees.length === 0) {
-        if (parsed.invalid.length > 0) setError(t("calendar.attendees.invalidEmail"));
-        return;
-      }
-
-      const present = new Set(attendees.map((a) => a.email.toLowerCase()));
+  // The addresses must be in lowercase.
+  const appendAttendees = useCallback(
+    (people: { email: string; name?: string }[]) => {
+      const current = latestAttendees.current;
+      const present = new Set(current.map((a) => a.email.toLowerCase()));
       const organizerAddress = organizerEmail?.toLowerCase();
-      const added = parsed.attendees
+      const added = people
         .filter(({ email }) => !present.has(email) && email !== organizerAddress)
-        .map(({ email, name = fullName }): IcsAttendee => {
+        .map(({ email, name }): IcsAttendee => {
           const safeName = name && toAttendeeName(name);
           return {
             email,
@@ -111,11 +123,29 @@ export function AttendeesInput({
           };
         });
 
-      if (added.length > 0) onChange([...attendees, ...added]);
+      if (added.length === 0) return;
+      // Two groups can answer before the next render.
+      latestAttendees.current = [...current, ...added];
+      onChange(latestAttendees.current);
+    },
+    [onChange, organizerEmail],
+  );
+
+  const addAttendees = useCallback(
+    (text: string, fullName?: string) => {
+      const parsed = parseAttendeeList(text);
+
+      if (parsed.attendees.length === 0) {
+        if (parsed.invalid.length > 0) setError(t("calendar.attendees.invalidEmail"));
+        return;
+      }
+
+      appendAttendees(parsed.attendees.map(({ email, name = fullName }) => ({ email, name })));
 
       const hasInvalid = parsed.invalid.length > 0;
       const onlyOrganizer =
-        parsed.attendees.length === 1 && parsed.attendees[0].email === organizerAddress;
+        parsed.attendees.length === 1 &&
+        parsed.attendees[0].email === organizerEmail?.toLowerCase();
       if (!hasInvalid && onlyOrganizer) {
         setError(t("calendar.attendees.cannotAddOrganizer"));
         return;
@@ -126,7 +156,34 @@ export function AttendeesInput({
       setShowSuggestions(false);
       setHighlightedIndex(-1);
     },
-    [attendees, onChange, organizerEmail, t],
+    [appendAttendees, organizerEmail, t],
+  );
+
+  // A group is not an attendee. Its members with an address are.
+  const addGroup = useCallback(
+    async (group: GroupSuggestion) => {
+      setShowSuggestions(false);
+      setHighlightedIndex(-1);
+
+      let members;
+      try {
+        members = await fetchGroupMembers(group.id);
+      } catch {
+        setError(t("calendar.attendees.groupUnavailable"));
+        return;
+      }
+      if (members.length === 0) {
+        setError(t("calendar.attendees.groupEmpty"));
+        return;
+      }
+
+      appendAttendees(
+        members.map(({ email, full_name }) => ({ email: email.toLowerCase(), name: full_name })),
+      );
+      setInputValue("");
+      setError(null);
+    },
+    [appendAttendees, t],
   );
 
   // A single-line input drops line breaks, which joins the addresses of a pasted list.
@@ -145,10 +202,14 @@ export function AttendeesInput({
   }, []);
 
   const selectSuggestion = useCallback(
-    (user: UserSearchResult) => {
-      addAttendees(user.email, user.full_name);
+    (contact: ContactSuggestion) => {
+      if (contact.kind === "group") {
+        void addGroup(contact);
+        return;
+      }
+      addAttendees(contact.email, contact.full_name);
     },
-    [addAttendees],
+    [addAttendees, addGroup],
   );
 
   const removeAttendee = useCallback(
@@ -233,31 +294,13 @@ export function AttendeesInput({
         />
 
         {(shouldShowDropdown && suggestions.length > 0) || hasNoResults ? (
-          <ul className="attendees-input__suggestions" role="listbox">
-            {suggestions.map((user, index) => (
-              <li
-                key={user.id}
-                role="option"
-                aria-selected={index === highlightedIndex}
-                className={`attendees-input__suggestion${
-                  index === highlightedIndex ? " attendees-input__suggestion--highlighted" : ""
-                }`}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  selectSuggestion(user);
-                }}
-                onMouseEnter={() => setHighlightedIndex(index)}
-              >
-                <span className="attendees-input__suggestion-name">{user.full_name}</span>
-                <span className="attendees-input__suggestion-email">{user.email}</span>
-              </li>
-            ))}
-            {hasNoResults && (
-              <li className="attendees-input__suggestion attendees-input__suggestion--empty">
-                {t("calendar.attendees.noResults")}
-              </li>
-            )}
-          </ul>
+          <AttendeeSuggestions
+            suggestions={suggestions}
+            highlightedIndex={highlightedIndex}
+            showEmpty={hasNoResults}
+            onSelect={selectSuggestion}
+            onHighlight={setHighlightedIndex}
+          />
         ) : null}
       </div>
 
