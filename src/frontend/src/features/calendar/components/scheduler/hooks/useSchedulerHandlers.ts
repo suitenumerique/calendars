@@ -11,7 +11,7 @@ import { addErrorToast, addSuccessToast } from "@/features/ui/components/toaster
 import { getCalendarUrlFromEventUrl } from "../../../services/dav/caldav-helpers";
 import { splitSeries, withPartstatsFrom } from "../../../services/dav/helpers/series";
 import { RSVP_BLOCKER_MESSAGE_KEYS, toOccurrenceInstant } from "../utils/rsvp";
-import { fetchNewSeriesRule } from "../utils/fetchNewSeriesRule";
+import { fetchThisAndFutureRule } from "../utils/thisAndFutureRule";
 
 import type {
   EventCalendarEvent,
@@ -410,7 +410,7 @@ export const useSchedulerHandlers = ({
 
         // Use the ORIGINAL occurrence date for the UNTIL boundary
         const occurrenceDate = getOccurrenceDate();
-        const newSeriesRule = await fetchNewSeriesRule(
+        const newSeriesRule = await fetchThisAndFutureRule(
           caldavService,
           modalState.eventUrl,
           sourceEvent,
@@ -902,7 +902,7 @@ export const useSchedulerHandlers = ({
             return;
           }
 
-          const newSeriesRule = await fetchNewSeriesRule(
+          const newSeriesRule = await fetchThisAndFutureRule(
             caldavService,
             eventUrl,
             sourceEvent,

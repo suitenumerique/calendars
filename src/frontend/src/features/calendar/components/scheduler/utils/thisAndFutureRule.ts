@@ -1,6 +1,11 @@
 import { extendByRecurrenceRule, type IcsEvent, type IcsRecurrenceRule } from "ts-ics";
 
+import type { CalDavService } from "../../../services/dav/CalDavService";
 import { toSeriesWallClock } from "../../../services/dav/helpers/rsvp";
+
+const YEAR_MS = 366 * 24 * 60 * 60 * 1000;
+const EPOCH = 0;
+const END_OF_TIME = new Date(Date.UTC(2200, 0, 1));
 
 const fakeUtcToLocal = (d: Date): Date =>
   new Date(
@@ -58,9 +63,9 @@ const matchingExdates = (
 };
 
 /**
- * Get the recurrence rule of the series that starts at `cutoff` when a
- * series splits in two. `cutoff` is the first occurrence of the new
- * series, in fake UTC. `occurrences` are the instants of all the
+ * Get the recurrence rule of the new series that starts at `cutoff` when
+ * a "this and future" edit splits a series in two. `cutoff` is its first
+ * occurrence, in fake UTC. `occurrences` are the instants of all the
  * occurrences of the source series, without the EXDATEs, as the server
  * expands them.
  *
@@ -68,7 +73,7 @@ const matchingExdates = (
  * COUNT also counts the occurrences that an EXDATE removes, but not an
  * EXDATE that is not an occurrence of the rule. Other rules do not change.
  */
-export const getNewSeriesRule = (
+export const getThisAndFutureRule = (
   sourceEvent: IcsEvent,
   cutoff: Date,
   occurrences: Date[],
@@ -91,4 +96,38 @@ export const getNewSeriesRule = (
   ).size;
 
   return { ...rule, count: Math.max(rule.count - before, 1) };
+};
+
+/**
+ * Give a range that holds all the occurrences of the series, also the ones
+ * that an override moves to an earlier date. It starts in 1970, or one
+ * year before an older series.
+ */
+const rangeOf = (sourceEvent: IcsEvent) => ({
+  start: new Date(Math.min(EPOCH, sourceEvent.start.date.getTime() - YEAR_MS)),
+  end: END_OF_TIME,
+});
+
+/**
+ * Get the recurrence rule of the series that starts at `cutoff` when the
+ * series at `eventUrl` splits in two. Only a rule with a COUNT needs the
+ * occurrences from the server.
+ */
+export const fetchThisAndFutureRule = async (
+  caldavService: CalDavService,
+  eventUrl: string,
+  sourceEvent: IcsEvent,
+  cutoff: Date,
+): Promise<IcsRecurrenceRule | undefined> => {
+  if (!sourceEvent.recurrenceRule?.count) return sourceEvent.recurrenceRule;
+
+  const result = await caldavService.fetchOccurrenceDates(
+    eventUrl,
+    sourceEvent.uid,
+    rangeOf(sourceEvent),
+  );
+  if (!result.success || !result.data) {
+    throw new Error(result.error || "Failed to expand series");
+  }
+  return getThisAndFutureRule(sourceEvent, cutoff, result.data);
 };
