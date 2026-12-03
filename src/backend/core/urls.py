@@ -21,6 +21,7 @@ from core.external_api import viewsets as external_api_viewsets
 # - Main endpoints
 router = DefaultRouter()
 router.register("users", viewsets.UserViewSet, basename="users")
+router.register("contacts", viewsets.ContactViewSet, basename="contacts")
 router.register("calendars", viewsets.CalendarViewSet, basename="calendars")
 router.register("resources", viewsets.ResourceViewSet, basename="resources")
 router.register("channels", ChannelViewSet, basename="channels")

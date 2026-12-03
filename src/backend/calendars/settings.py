@@ -103,6 +103,39 @@ class Base(Configuration):
         None, environ_name="MESSAGES_CHANNEL_ID", environ_prefix=None
     )
 
+    # Who the attendee field suggests (lasuite.contact_search).
+    # The default backend searches the users of the organization of the user.
+    # core.contact_search.ContactsBackend searches the contacts and groups of
+    # the user in La Suite Contacts. See docs/contact-search.md.
+    LASUITE_CONTACT_SEARCH = {
+        "BACKEND": values.Value(
+            "core.contact_search.LocalContactSearchBackend",
+            environ_name="CONTACT_SEARCH_BACKEND",
+            environ_prefix=None,
+        ),
+        "PARAMETERS": values.DictValue(
+            {},
+            environ_name="CONTACT_SEARCH_BACKEND_PARAMETERS",
+            environ_prefix=None,
+        ),
+        # This backend answers when the main one cannot.
+        "FALLBACK": {
+            "BACKEND": values.Value(
+                "core.contact_search.LocalContactSearchBackend",
+                environ_name="CONTACT_SEARCH_FALLBACK_BACKEND",
+                environ_prefix=None,
+            ),
+        },
+    }
+    # Service channel of La Suite Contacts, with the interactions:write scope.
+    # Calendars reports the sent invitations with it.
+    CONTACTS_CHANNEL_ID = values.Value(
+        None, environ_name="CONTACTS_CHANNEL_ID", environ_prefix=None
+    )
+    CONTACTS_CHANNEL_API_KEY = SecretFileValue(
+        None, environ_name="CONTACTS_CHANNEL_API_KEY", environ_prefix=None
+    )
+
     # Default calendar sharing level for new organizations.
     # Controls what colleagues in the same org can see by default.
     # Values: "none", "freebusy", "read", "write"
@@ -736,6 +769,14 @@ class Base(Configuration):
     OIDC_STORE_REFRESH_TOKEN_KEY = values.Value(
         default=None,
         environ_name="OIDC_STORE_REFRESH_TOKEN_KEY",
+        environ_prefix=None,
+    )
+    # Seconds from the login to the first refresh of the access token. It
+    # must be less than the lifetime of an access token of the identity
+    # provider, or a resource server refuses the token in the meantime.
+    OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS = values.PositiveIntegerValue(
+        default=60 * 15,
+        environ_name="OIDC_RENEW_ID_TOKEN_EXPIRY_SECONDS",
         environ_prefix=None,
     )
 
