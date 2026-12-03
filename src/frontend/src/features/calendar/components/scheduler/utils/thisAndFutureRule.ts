@@ -1,11 +1,12 @@
 import { extendByRecurrenceRule, type IcsEvent, type IcsRecurrenceRule } from "ts-ics";
 
 import type { CalDavService } from "../../../services/dav/CalDavService";
-import { toSeriesWallClock } from "../../../services/dav/helpers/rsvp";
+import { toWallClock } from "../../../services/dav/helpers/timezone";
 
 const YEAR_MS = 366 * 24 * 60 * 60 * 1000;
 const EPOCH = 0;
 const END_OF_TIME = new Date(Date.UTC(2200, 0, 1));
+const BROWSER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 const fakeUtcToLocal = (d: Date): Date =>
   new Date(
@@ -41,22 +42,36 @@ const expandUntil = (rule: IcsRecurrenceRule, start: Date, end: Date): Date[] =>
   }).map(localToFakeUtc);
 
 /**
- * Give the EXDATEs, as wall-clock times, that remove an occurrence of the
- * rule. `matching` is the number of these EXDATEs. This settles the case where all or
- * none of the EXDATEs match. A mix falls back to the expansion of ts-ics,
- * which can differ from the server.
+ * Give the wall-clock time of an instant, in fake UTC, as the grid gives
+ * the cutoff. A series without timezone shows in the timezone of the
+ * browser. An all-day date keeps the instant.
  */
-const matchingExdates = (
+const wallClockOf = (event: IcsEvent, instant: Date): number =>
+  (event.start.type === "DATE"
+    ? instant
+    : toWallClock(instant, event.start.local?.timezone ?? BROWSER_TIMEZONE)
+  ).getTime();
+
+/**
+ * Give the number of EXDATEs before `cutoff` that remove an occurrence.
+ * `matching` is the number of all the EXDATEs that remove one. It settles
+ * most cases. A mix of matching and other EXDATEs on both sides of the
+ * cutoff falls back to the expansion of ts-ics, which can differ from the
+ * server.
+ */
+const countMatchingBefore = (
   rule: IcsRecurrenceRule,
   start: Date,
   cutoff: Date,
   exdates: number[],
   matching: number,
-): number[] => {
-  if (matching === 0) return [];
-  if (matching === exdates.length) return exdates;
+): number => {
+  const before = exdates.filter((t) => t < cutoff.getTime());
+  if (matching === 0 || before.length === 0) return 0;
+  if (before.length === exdates.length) return matching;
+  if (matching === exdates.length) return before.length;
   const slots = new Set(expandUntil(rule, start, cutoff).map((d) => d.getTime()));
-  return exdates.filter((t) => slots.has(t));
+  return before.filter((t) => slots.has(t)).length;
 };
 
 /**
@@ -78,20 +93,21 @@ export const getThisAndFutureRule = (
   const rule = sourceEvent.recurrenceRule;
   if (!rule?.count) return rule;
 
-  const toWallClock = (d: Date) => toSeriesWallClock(sourceEvent, d).getTime();
-  const exdates = [...new Set((sourceEvent.exceptionDates ?? []).map((d) => toWallClock(d.date)))];
+  const wallClock = (d: Date) => wallClockOf(sourceEvent, d);
+  const occurring = new Set(occurrences.map(wallClock));
+  const exdates = [
+    ...new Set((sourceEvent.exceptionDates ?? []).map((d) => wallClock(d.date))),
+  ].filter((t) => !occurring.has(t));
   // COUNT includes the occurrences that an EXDATE removes. The server
   // does not give them, so the difference is the number of matching EXDATEs.
-  const excluded = matchingExdates(
+  const excluded = countMatchingBefore(
     rule,
-    toSeriesWallClock(sourceEvent, sourceEvent.start.date),
+    new Date(wallClock(sourceEvent.start.date)),
     cutoff,
     exdates,
     rule.count - occurrences.length,
   );
-  const before = new Set(
-    [...occurrences.map(toWallClock), ...excluded].filter((t) => t < cutoff.getTime()),
-  ).size;
+  const before = [...occurring].filter((t) => t < cutoff.getTime()).length + excluded;
 
   return { ...rule, count: Math.max(rule.count - before, 1) };
 };

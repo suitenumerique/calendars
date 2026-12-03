@@ -2,9 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { IcsDateObject, IcsEvent, IcsRecurrenceRule } from "ts-ics";
 
 import type { CalDavService } from "../../../../services/dav/CalDavService";
+import { toWallClock } from "../../../../services/dav/helpers/timezone";
 import { fetchThisAndFutureRule, getThisAndFutureRule } from "../thisAndFutureRule";
 
 const utc = (iso: string): Date => new Date(`${iso}Z`);
+
+// The wall-clock time of an instant in the timezone of the browser, in
+// fake UTC, as the grid gives the cutoff of a series without timezone.
+const inBrowser = (instant: Date): Date =>
+  toWallClock(instant, Intl.DateTimeFormat().resolvedOptions().timeZone);
 
 // A wall-clock time in Paris, in summer time (UTC+2), as ts-ics parses a
 // DTSTART with a TZID.
@@ -134,6 +140,31 @@ describe("getThisAndFutureRule", () => {
     expect(getThisAndFutureRule(event, utc("2026-05-31T00:00:00"), occurrences)?.count).toBe(10);
   });
 
+  it("compares a series in UTC in the timezone of the browser", () => {
+    const at10 = (day: string) => utc(`2026-${day}T10:00:00`);
+    const days = ["09-03", "09-10", "09-17", "09-24", "10-01", "10-08", "10-15", "10-22"];
+    const event = makeEvent(weekly(8), {
+      start: { date: at10("09-03"), type: "DATE-TIME" },
+    });
+    const cutoff = inBrowser(at10("09-17"));
+    expect(getThisAndFutureRule(event, cutoff, days.map(at10))).toEqual(weekly(6));
+  });
+
+  it("counts the matching EXDATEs before the cutoff in a mix", () => {
+    const event = makeEvent(
+      { frequency: "MONTHLY", count: 12 },
+      {
+        start: { date: utc("2026-01-31T00:00:00"), type: "DATE" },
+        exceptionDates: [
+          { date: utc("2026-02-27T00:00:00"), type: "DATE" },
+          { date: utc("2026-03-31T00:00:00"), type: "DATE" },
+        ],
+      },
+    );
+    const occurrences = lastDays.filter((d) => !d.startsWith("2026-03")).map(utc);
+    expect(getThisAndFutureRule(event, utc("2026-05-31T00:00:00"), occurrences)?.count).toBe(10);
+  });
+
   it("keeps a rule with UNTIL", () => {
     const rule: IcsRecurrenceRule = {
       frequency: "WEEKLY",
@@ -172,7 +203,7 @@ describe("fetchThisAndFutureRule", () => {
       service,
       "/e.ics",
       makeUtcEvent(8),
-      utc("2026-10-15T10:00:00"),
+      inBrowser(utc("2026-10-15T10:00:00")),
     );
     expect(rule?.count).toBe(6);
     expect(fetchOccurrenceDates).toHaveBeenCalledWith("/e.ics", "uid", expect.anything());
