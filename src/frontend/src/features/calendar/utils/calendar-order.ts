@@ -21,8 +21,9 @@ export const sortCalendars = (calendars: CalDavCalendar[]): CalDavCalendar[] =>
   [...calendars].sort(compareCalendars);
 
 /**
- * Choose the default calendar in display order. Take the first visible
- * writable calendar, then the first writable one, then the first one.
+ * The input must be in display order.
+ * Return the first visible writable calendar, otherwise the first
+ * writable calendar, otherwise the first calendar.
  * Return undefined for an empty list.
  */
 export const getDefaultCalendar = (
