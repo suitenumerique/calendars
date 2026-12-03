@@ -24,6 +24,7 @@ use Calendars\SabreDav\SchedulePlugin;
 use Calendars\SabreDav\ShareAccessPlugin;
 use Calendars\SabreDav\HiddenCalendarPlugin;
 use Calendars\SabreDav\AvailabilityPlugin;
+use Calendars\SabreDav\RecurrencePositionsPlugin;
 use Calendars\SabreDav\AuditCalDAVBackend;
 use Calendars\SabreDav\AuditContextPlugin;
 use Calendars\SabreDav\CalendarsRoot;
@@ -376,6 +377,9 @@ $server->addPlugin(new ResourceAutoSchedulePlugin($pdo, $caldavBackend));
 // Add availability integration for freebusy responses
 // Reads calendar-availability property and adds BUSY-UNAVAILABLE periods
 $server->addPlugin(new AvailabilityPlugin($pdo));
+
+// Count the positions of a recurrence rule, for the split of a series
+$server->addPlugin(new RecurrencePositionsPlugin());
 
 // Add WebDAV sync support (RFC 6578) for incremental calendar sync
 // Enables sync-collection REPORT used by all CalDAV clients

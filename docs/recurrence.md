@@ -1,7 +1,8 @@
 # Recurring Events
 
-Recurring events follow the iCalendar RFC 5545 RRULE standard. No backend
-changes are needed — CalDAV (SabreDAV) handles recurrence natively.
+Recurring events follow the iCalendar RFC 5545 RRULE standard. CalDAV
+(SabreDAV) handles recurrence natively. One SabreDAV plugin adds the
+split of a series with COUNT (see below).
 
 ## Architecture
 
@@ -98,6 +99,35 @@ DTSTART:20260125T140000Z
 RRULE:FREQ=WEEKLY;BYDAY=MO;UNTIL=20261231T235959Z
 END:VEVENT
 ```
+
+## Split a series with COUNT
+
+A "this and future" edit splits a series in two. The old series ends
+before the edited date, and a new series starts on it. With COUNT, the
+new series keeps the positions from the edited date. A position is a
+date of the RRULE alone. COUNT counts the positions before the EXDATEs
+apply (RFC 5545).
+
+No CalDAV report gives these positions: an expansion removes the
+EXDATEs and moves the overrides. So `RecurrencePositionsPlugin` adds a
+REPORT on an event resource:
+
+```xml
+<LS:recurrence-positions xmlns:LS="http://lasuite.numerique.gouv.fr/ns/">
+  <LS:cutoff>20260531T070000Z</LS:cutoff>
+</LS:recurrence-positions>
+```
+
+The response gives `LS:before`, the number of positions before the
+cutoff, and `LS:excluded-from`, the number of positions from the cutoff
+that an EXDATE removes and no override shows. The new series gets
+`COUNT - before`. When the edit does not keep the positions, the
+EXDATEs do not move to the new series, so it gets
+`COUNT - before - excluded-from`.
+
+The cutoff is a UTC time, or a DATE for an all-day series. The report
+uses the recurrence iterator of SabreDAV, so the client and the server
+agree on the dates. It needs the write-content privilege.
 
 ## References
 
