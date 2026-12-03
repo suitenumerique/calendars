@@ -272,7 +272,7 @@ shell-back-django: ## connect to django shell
 
 back-lock: ## regenerate the uv.lock file
 	@echo "$(BOLD)Regenerating uv.lock$(RESET)"
-	@docker run --rm -v $(PWD)/src/backend:/app -w /app ghcr.io/astral-sh/uv:0.13.4-python3.14-alpine@sha256:0cb69bb18ffcd57db04f045010b0234132a111da70dde5a393d26ad288d38e13 uv lock
+	@$(COMPOSE_RUN_APP_NO_DEPS) uv lock --no-cache
 .PHONY: back-lock
 
 # -- Database
