@@ -42,20 +42,17 @@ const expandUntil = (rule: IcsRecurrenceRule, start: Date, end: Date): Date[] =>
 
 /**
  * Give the EXDATEs, as wall-clock times, that remove an occurrence of the
- * rule. COUNT includes these occurrences, so the server gives `count - n`
- * occurrences when `n` EXDATEs match. This settles the case where all or
+ * rule. `matching` is the number of these EXDATEs. This settles the case where all or
  * none of the EXDATEs match. A mix falls back to the expansion of ts-ics,
  * which can differ from the server.
  */
 const matchingExdates = (
   rule: IcsRecurrenceRule,
-  count: number,
   start: Date,
   cutoff: Date,
   exdates: number[],
-  occurrenceCount: number,
+  matching: number,
 ): number[] => {
-  const matching = count - occurrenceCount;
   if (matching === 0) return [];
   if (matching === exdates.length) return exdates;
   const slots = new Set(expandUntil(rule, start, cutoff).map((d) => d.getTime()));
@@ -83,13 +80,14 @@ export const getThisAndFutureRule = (
 
   const toWallClock = (d: Date) => toSeriesWallClock(sourceEvent, d).getTime();
   const exdates = [...new Set((sourceEvent.exceptionDates ?? []).map((d) => toWallClock(d.date)))];
+  // COUNT includes the occurrences that an EXDATE removes. The server
+  // does not give them, so the difference is the number of matching EXDATEs.
   const excluded = matchingExdates(
     rule,
-    rule.count,
-    new Date(toWallClock(sourceEvent.start.date)),
+    toSeriesWallClock(sourceEvent, sourceEvent.start.date),
     cutoff,
     exdates,
-    occurrences.length,
+    rule.count - occurrences.length,
   );
   const before = new Set(
     [...occurrences.map(toWallClock), ...excluded].filter((t) => t < cutoff.getTime()),
