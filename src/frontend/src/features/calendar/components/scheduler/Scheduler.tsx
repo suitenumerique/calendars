@@ -96,9 +96,9 @@ export const Scheduler = ({ defaultCalendarUrl }: SchedulerProps) => {
     }
   }, [preferredCalendarUrl, defaultCalendarUrl, calendarUrl]);
 
-  // `calendarUrl` keeps its first value, because a change creates the
-  // scheduler again. A new event uses `defaultCalendarUrl` when it is set,
-  // otherwise the current default calendar.
+  // A new event goes to the default calendar. This changes when the user
+  // shows or hides a calendar. Do not use `calendarUrl` here: it keeps its
+  // first value, because a change rebuilds the calendar grid.
   const newEventCalendarUrl = defaultCalendarUrl || preferredCalendarUrl || "";
 
   // Check scheduling capabilities on mount
