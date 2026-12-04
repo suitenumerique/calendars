@@ -8,6 +8,7 @@ from django.core.cache import cache
 from django.db.models import Q
 from django.utils.text import slugify
 
+from lasuite.contact_search.views import ContactSearchViewSet
 from rest_framework import mixins, pagination, response, status, views, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import MultiPartParser
@@ -151,6 +152,18 @@ class UserViewSet(
         return response.Response(
             self.get_serializer(request.user, context=context).data
         )
+
+
+class ContactViewSet(ContactSearchViewSet):
+    """Contacts that the attendee field suggests.
+
+    The backend is the contact search of django-lasuite
+    (settings.LASUITE_CONTACT_SEARCH). A result is a person or a group.
+    Calendars invites the members of a group one by one.
+    """
+
+    permission_classes = [permissions.IsAuthenticated]
+    throttle_classes = [UserListThrottleBurst, UserListThrottleSustained]
 
 
 class ConfigView(views.APIView):

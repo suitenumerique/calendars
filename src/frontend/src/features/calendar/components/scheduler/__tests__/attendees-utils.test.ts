@@ -5,7 +5,7 @@ import {
   toAttendeeName,
 } from "../attendees-utils";
 
-import type { UserSearchResult } from "@/features/users/hooks/useUserSearch";
+import type { ContactSuggestion, PersonSuggestion } from "@/features/contacts/types";
 import type { IcsAttendee } from "ts-ics";
 
 describe("attendees-utils", () => {
@@ -32,7 +32,8 @@ describe("attendees-utils", () => {
   });
 
   describe("filterSuggestions", () => {
-    const makeUser = (email: string, name = "Test User"): UserSearchResult => ({
+    const makeUser = (email: string, name = "Test User"): PersonSuggestion => ({
+      kind: "user",
       id: email,
       email,
       full_name: name,
@@ -59,7 +60,7 @@ describe("attendees-utils", () => {
       const attendees = [makeAttendee("alice@org.com")];
       const filtered = filterSuggestions(results, attendees);
       expect(filtered).toHaveLength(2);
-      expect(filtered.map((u) => u.email)).toEqual(["bob@org.com", "carol@org.com"]);
+      expect(filtered.map((u) => u.id)).toEqual(["bob@org.com", "carol@org.com"]);
     });
 
     it("filters case-insensitively", () => {
@@ -72,7 +73,7 @@ describe("attendees-utils", () => {
       const results = [makeUser("organizer@org.com"), makeUser("other@org.com")];
       const filtered = filterSuggestions(results, [], "organizer@org.com");
       expect(filtered).toHaveLength(1);
-      expect(filtered[0].email).toBe("other@org.com");
+      expect(filtered[0].id).toBe("other@org.com");
     });
 
     it("filters organizer case-insensitively", () => {
@@ -90,12 +91,23 @@ describe("attendees-utils", () => {
       const attendees = [makeAttendee("attendee@org.com")];
       const filtered = filterSuggestions(results, attendees, "organizer@org.com");
       expect(filtered).toHaveLength(1);
-      expect(filtered[0].email).toBe("available@org.com");
+      expect(filtered[0].id).toBe("available@org.com");
     });
 
     it("filters out users with no email", () => {
-      const results = [{ id: "1", email: "", full_name: "No Email" }];
+      const results = [makeUser("")];
       expect(filterSuggestions(results, [])).toHaveLength(0);
+    });
+
+    it("keeps a group, also when it has no address", () => {
+      const group: ContactSuggestion = {
+        kind: "group",
+        id: "group-1",
+        name: "Council",
+        email: "",
+        members_count: 8,
+      };
+      expect(filterSuggestions([group, makeUser("alice@org.com")], [])).toHaveLength(2);
     });
 
     it("returns empty array for empty results", () => {
