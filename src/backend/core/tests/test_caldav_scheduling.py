@@ -50,8 +50,8 @@ class CallbackHandler(http.server.BaseHTTPRequestHandler):
         self.callback_data["request_data"] = record
         self.callback_data.setdefault("requests", []).append(record)
 
-        # Send success response
-        self.send_response(200)
+        # ``status`` lets a test simulate a failed callback.
+        self.send_response(self.callback_data.get("status", 200))
         self.send_header("Content-Type", "text/plain")
         self.end_headers()
         self.wfile.write(b"OK")

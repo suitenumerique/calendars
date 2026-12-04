@@ -488,6 +488,7 @@ class InternalApiPlugin extends ServerPlugin
      * Find an event by UID across all calendars owned by a given email
      * (both principals/users/ and principals/mailboxes/) and update an
      * attendee's PARTSTAT. The given email must organize the event.
+     * When the PARTSTAT changes, try to send a REPLY to the organizer.
      *
      * Body: {
      *   "organizer_email": "contact@company.com",
@@ -547,6 +548,7 @@ class InternalApiPlugin extends ServerPlugin
             // example after a move to a calendar with another identity. Only
             // the event that the principal organizes takes the reply.
             $row = null;
+            $oldIcal = null;
             $vcalendar = null;
             $vevent = null;
             foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $candidate) {
@@ -555,10 +557,12 @@ class InternalApiPlugin extends ServerPlugin
                     $ical = stream_get_contents($ical);
                 }
                 $calendar = \Sabre\VObject\Reader::read($ical);
+                // Without a master, for example one invited occurrence,
+                // the first VEVENT takes the reply.
                 $event = $calendar->getBaseComponent('VEVENT') ?? $calendar->VEVENT;
                 $organizer = strtolower(preg_replace('/^mailto:/i', '', trim((string) $event?->ORGANIZER)));
                 if ($organizer === $email) {
-                    [$row, $vcalendar, $vevent] = [$candidate, $calendar, $event];
+                    [$row, $oldIcal, $vcalendar, $vevent] = [$candidate, $ical, $calendar, $event];
                     break;
                 }
             }
@@ -580,17 +584,17 @@ class InternalApiPlugin extends ServerPlugin
                 return false;
             }
 
-            $found = false;
+            $attendeeHref = null;
             foreach ($vevent->ATTENDEE as $attendee) {
                 $mailto = strtolower(preg_replace('/^mailto:/i', '', trim((string) $attendee->getValue())));
                 if ($mailto === $attendeeEmail) {
                     $attendee['PARTSTAT'] = $partstat;
-                    $found = true;
+                    $attendeeHref = $attendee->getNormalizedValue();
                     break;
                 }
             }
 
-            if (!$found) {
+            if (!$attendeeHref) {
                 $this->pdo->rollBack();
                 $response->setStatus(404);
                 $response->setHeader('Content-Type', 'application/json');
@@ -622,6 +626,8 @@ class InternalApiPlugin extends ServerPlugin
             return false;
         }
 
+        $this->sendRsvpReply($vcalendar, $vevent, $oldIcal, $attendeeHref);
+
         $response->setStatus(200);
         $response->setHeader('Content-Type', 'application/json');
         $response->setBody(json_encode([
@@ -629,6 +635,82 @@ class InternalApiPlugin extends ServerPlugin
             'summary' => $summary,
         ]));
         return false;
+    }
+
+    /**
+     * Try to send the reply of a web RSVP to the organizer.
+     *
+     * A direct backend write does not go through scheduling. The iTIP
+     * broker makes the messages, and the iMIP plugin forwards them.
+     * The broker makes no REPLY for an unchanged PARTSTAT, unless the
+     * ORGANIZER has SCHEDULE-FORCE-SEND=REPLY.
+     * $vevent is the updated VEVENT of $calendar.
+     * Delivery is best effort. A failed reply does not roll back the
+     * saved RSVP.
+     */
+    private function sendRsvpReply(
+        VObject\Component\VCalendar $calendar,
+        VObject\Component\VEvent $vevent,
+        string $oldIcal,
+        string $attendeeHref
+    ) {
+        $imipPlugin = $this->server->getPlugin('imip');
+        if (!$imipPlugin) {
+            return;
+        }
+
+        try {
+            $recurrenceId = $this->recurrenceId($vevent);
+            $broker = new VObject\ITip\Broker();
+            $messages = $broker->parseEvent(
+                $this->onlyComponent($calendar, $recurrenceId),
+                $attendeeHref,
+                $this->onlyComponent(VObject\Reader::read($oldIcal), $recurrenceId)
+            );
+            foreach ($messages as $message) {
+                $imipPlugin->schedule($message);
+            }
+        } catch (\Throwable $e) {
+            error_log('[InternalApiPlugin] RSVP reply failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Return a copy of the calendar with one VEVENT only.
+     *
+     * $recurrenceId selects the VEVENT. Null selects the VEVENT without a
+     * RECURRENCE-ID. The copy keeps the other components, for example
+     * VTIMEZONE.
+     *
+     * A web RSVP changes one VEVENT. The broker keeps one status for the
+     * full event and sets it from each component in turn, so the order
+     * of the components matters. A cancelled override can suppress the
+     * REPLY of the master.
+     */
+    private function onlyComponent(
+        VObject\Component\VCalendar $calendar,
+        ?string $recurrenceId
+    ): VObject\Component\VCalendar {
+        $copy = clone $calendar;
+        foreach ($copy->select('VEVENT') as $vevent) {
+            if ($this->recurrenceId($vevent) !== $recurrenceId) {
+                $copy->remove($vevent);
+            }
+        }
+        return $copy;
+    }
+
+    /**
+     * Return the RECURRENCE-ID of a VEVENT as a UTC timestamp, or null.
+     */
+    private function recurrenceId(VObject\Component\VEvent $vevent): ?string
+    {
+        if (!isset($vevent->{'RECURRENCE-ID'})) {
+            return null;
+        }
+        return $vevent->{'RECURRENCE-ID'}->getDateTime()
+            ->setTimezone(new \DateTimeZone('UTC'))
+            ->format('Ymd\THis\Z');
     }
 
     /**
