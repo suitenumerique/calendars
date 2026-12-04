@@ -40,13 +40,16 @@ export function escapeXml(str: string | undefined | null): string {
     .replace(/'/g, "&apos;");
 }
 
+/** The XML namespace of La Suite. */
+export const LS_NS = "http://lasuite.numerique.gouv.fr/ns/";
+
 /** XML namespaces used in CalDAV */
 export const XML_NS = {
   DAV: 'xmlns:D="DAV:"',
   CALDAV: 'xmlns:C="urn:ietf:params:xml:ns:caldav"',
   APPLE: 'xmlns:A="http://apple.com/ns/ical/"',
   CS: 'xmlns:CS="http://calendarserver.org/ns/"',
-  LS: 'xmlns:LS="http://lasuite.numerique.gouv.fr/ns/"',
+  LS: `xmlns:LS="${LS_NS}"`,
 } as const;
 
 /** Build XML prop element */

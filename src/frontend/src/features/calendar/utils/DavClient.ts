@@ -158,7 +158,7 @@ const PARSERERROR_NS = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
 const DAV_NS = "DAV:";
 const SABREDAV_NS = "http://sabredav.org/ns";
 
-function safeParseXml(xml: string): Document | undefined {
+export function safeParseXml(xml: string): Document | undefined {
   if (!xml) return undefined;
   let doc: Document;
   try {

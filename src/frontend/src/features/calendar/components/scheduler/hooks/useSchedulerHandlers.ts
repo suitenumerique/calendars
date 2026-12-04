@@ -11,6 +11,7 @@ import { addErrorToast, addSuccessToast } from "@/features/ui/components/toaster
 import { getCalendarUrlFromEventUrl } from "../../../services/dav/caldav-helpers";
 import { splitSeries, withPartstatsFrom } from "../../../services/dav/helpers/series";
 import { RSVP_BLOCKER_MESSAGE_KEYS, toOccurrenceInstant } from "../utils/rsvp";
+import { fetchSplitPositions } from "../utils/splitPositions";
 
 import type {
   EventCalendarEvent,
@@ -409,6 +410,20 @@ export const useSchedulerHandlers = ({
 
         // Use the ORIGINAL occurrence date for the UNTIL boundary
         const occurrenceDate = getOccurrenceDate();
+        const newSeriesEvent: IcsEvent = {
+          ...event,
+          uid: crypto.randomUUID(),
+          recurrenceId: undefined,
+          recurrenceRule: sourceEvent.recurrenceRule,
+          sequence: 0,
+        };
+        const positions = await fetchSplitPositions(
+          caldavService,
+          modalState.eventUrl,
+          sourceEvent,
+          newSeriesEvent,
+          occurrenceDate,
+        );
 
         // Truncate the original series: sets UNTIL, removes overrides and
         // EXDATEs >= cutoff in one atomic PUT (prevents orphan overrides).
@@ -424,15 +439,13 @@ export const useSchedulerHandlers = ({
         }
 
         // Create a new recurring event starting from the modified occurrence
-        const newSeriesEvent: IcsEvent = {
-          ...event,
-          uid: crypto.randomUUID(),
-          recurrenceId: undefined,
-          recurrenceRule: sourceEvent.recurrenceRule,
-          sequence: 0,
-        };
-
-        const newSeries = splitSeries(sourceIcsEvents, sourceEvent, newSeriesEvent, occurrenceDate);
+        const newSeries = splitSeries(
+          sourceIcsEvents,
+          sourceEvent,
+          newSeriesEvent,
+          occurrenceDate,
+          positions,
+        );
         const createResult = await caldavService.createEvent({
           calendarUrl: targetCalendarUrl,
           event: newSeries.master,
@@ -895,6 +908,27 @@ export const useSchedulerHandlers = ({
             return;
           }
 
+          // Create new series with the dragged event's new times
+          const newIcsEvent = adapter.toIcsEvent(info.event as EventCalendarEvent, {
+            defaultTimezone: tz,
+          });
+
+          const newSeriesEvent: IcsEvent = {
+            ...newIcsEvent,
+            uid: crypto.randomUUID(),
+            recurrenceId: undefined,
+            recurrenceRule: sourceEvent.recurrenceRule,
+            sequence: 0,
+          };
+
+          const positions = await fetchSplitPositions(
+            caldavService,
+            eventUrl,
+            sourceEvent,
+            newSeriesEvent,
+            occurrenceDate,
+          );
+
           // Truncate the original series: sets UNTIL, removes overrides and
           // EXDATEs >= cutoff in one atomic PUT (prevents orphan overrides).
           const truncateResult = await caldavService.truncateRecurringSeries(
@@ -910,25 +944,13 @@ export const useSchedulerHandlers = ({
             return;
           }
 
-          // Create new series with the dragged event's new times
-          const newIcsEvent = adapter.toIcsEvent(info.event as EventCalendarEvent, {
-            defaultTimezone: tz,
-          });
-
-          const newSeriesEvent: IcsEvent = {
-            ...newIcsEvent,
-            uid: crypto.randomUUID(),
-            recurrenceId: undefined,
-            recurrenceRule: sourceEvent.recurrenceRule,
-            sequence: 0,
-          };
-
           const calUrl = extProps.calendarUrl || calendarUrl;
           const newSeries = splitSeries(
             sourceIcsEvents,
             sourceEvent,
             newSeriesEvent,
             occurrenceDate,
+            positions,
           );
           const createResult = await caldavService.createEvent({
             calendarUrl: calUrl,

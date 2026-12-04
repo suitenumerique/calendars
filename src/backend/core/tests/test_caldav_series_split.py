@@ -30,6 +30,8 @@ from core.services.caldav_service import CalDAVHTTPClient, CalendarService
 
 FIXTURES = Path(__file__).parent / "fixtures" / "series_split"
 
+# The query has no time-range filter. SabreDAV finds no date after 2200
+# with it, and the calendar holds only the resources of the test.
 EXPAND_QUERY = """<?xml version="1.0" encoding="utf-8"?>
 <C:calendar-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
   <D:prop>
@@ -37,9 +39,7 @@ EXPAND_QUERY = """<?xml version="1.0" encoding="utf-8"?>
   </D:prop>
   <C:filter>
     <C:comp-filter name="VCALENDAR">
-      <C:comp-filter name="VEVENT">
-        <C:time-range start="{start}" end="{end}"/>
-      </C:comp-filter>
+      <C:comp-filter name="VEVENT"/>
     </C:comp-filter>
   </C:filter>
 </C:calendar-query>"""
@@ -110,6 +110,76 @@ CASES = {
     "all-day-other-day": (
         ("20261218T000000Z", "20270116T000000Z"),
         ["20261218", "20261226", "20270108", "20270115"],
+    ),
+    # A rule with COUNT. The range goes past the last date, so a date too
+    # many shows.
+    "count-weekly": (
+        ("20261217T000000Z", "20270301T000000Z"),
+        [
+            "20261217T090000Z",
+            "20261224T130000Z",
+            "20270107T090000Z",
+            "20270114T090000Z",
+            "20270121T090000Z",
+        ],
+    ),
+    "count-month-end": (
+        ("20260531T000000Z", "20271201T000000Z"),
+        [
+            "20260531T080000Z",
+            "20260731T130000Z",
+            "20260831T080000Z",
+            "20261231T090000Z",
+            "20270131T090000Z",
+            "20270331T080000Z",
+            "20270531T080000Z",
+            "20270731T080000Z",
+            "20270831T080000Z",
+        ],
+    ),
+    "count-monthly-other-day": (
+        ("20260301T000000Z", "20261001T000000Z"),
+        [
+            "20260301T080000Z",
+            "20260401T070000Z",
+            "20260501T070000Z",
+            "20260601T070000Z",
+        ],
+    ),
+    "count-utc": (
+        ("20260319T000000Z", "20260601T000000Z"),
+        [
+            "20260319T090000Z",
+            "20260326T090000Z",
+            "20260409T140000Z",
+            "20260416T080000Z",
+            "20260423T080000Z",
+        ],
+    ),
+    "count-all-day": (
+        ("20261218T000000Z", "20270301T000000Z"),
+        ["20261218", "20261226", "20270108"],
+    ),
+    "count-long-monthly": (
+        ("20400531T000000Z", "20401101T000000Z"),
+        ["20400531T100000Z", "20400731T140000Z", "20401031T110000Z"],
+    ),
+    "count-far-yearly": (
+        ("20300101T000000Z", "20420102T000000Z"),
+        ["20300101T100000Z", "20340101T140000Z", "20420101T100000Z"],
+    ),
+}
+
+# For a long series: a time range at its end, and the last dates that
+# the user sees in it.
+LAST_DATES = {
+    "count-long-monthly": (
+        ("21110701T000000Z", "21120301T000000Z"),
+        ["21110731T100000Z", "21110831T100000Z"],
+    ),
+    "count-far-yearly": (
+        ("24200101T000000Z", "24310101T000000Z"),
+        ["24220101T100000Z"],
     ),
 }
 
@@ -194,11 +264,8 @@ def _carried(calendar):
     }
 
 
-@pytest.mark.django_db
-@pytest.mark.xdist_group("caldav")
-@pytest.mark.parametrize("name", sorted(CASES))
-def test_split_resource_gives_the_expected_dates(name):
-    time_range, expected = CASES[name]
+def _split_dates(name, time_range):
+    """Store the fixture and its rule alone. Give the dates of each in the range."""
     calendar = _without_scheduling(
         icalendar.Calendar.from_ical((FIXTURES / f"{name}.ics").read_text())
     )
@@ -219,5 +286,28 @@ def test_split_resource_gives_the_expected_dates(name):
     def dates(uid, key):
         return [_value(e[key].dt) for e in expanded if str(e["UID"]) == uid]
 
-    assert _carried(calendar) <= set(dates(rule_uid, "RECURRENCE-ID"))
-    assert sorted(dates(full_uid, "DTSTART")) == expected
+    return (
+        calendar,
+        set(dates(rule_uid, "RECURRENCE-ID")),
+        sorted(dates(full_uid, "DTSTART")),
+    )
+
+
+@pytest.mark.django_db
+@pytest.mark.xdist_group("caldav")
+@pytest.mark.parametrize("name", sorted(CASES))
+def test_split_resource_gives_the_expected_dates(name):
+    time_range, expected = CASES[name]
+    calendar, rule_dates, dates = _split_dates(name, time_range)
+
+    assert _carried(calendar) <= rule_dates
+    assert dates == expected
+
+
+@pytest.mark.django_db
+@pytest.mark.xdist_group("caldav")
+@pytest.mark.parametrize("name", sorted(LAST_DATES))
+def test_split_resource_ends_on_the_expected_dates(name):
+    time_range, expected = LAST_DATES[name]
+
+    assert _split_dates(name, time_range)[2] == expected
